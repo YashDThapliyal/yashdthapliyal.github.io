@@ -32,41 +32,42 @@
     <summary><h2 class="section-title">can safety checks be fooled?</h2><span class="t-list">verifier attacks on norm enforcement &middot; fooling a trusted monitor &middot; tip-guard &middot; distilled poison</span></summary>
     <div class="t-body">
     <details class="proj" id="verifier-attacks-on-norm-enforcement">
-      <summary><span class="p-why">an ai referee decides which reports to believe and who gets banned. can a persuasive agent talk it into believing false reports about honest competitors?</span><span class="p-name">verifier attacks on norm enforcement</span></summary>
+      <summary><span class="p-why">in a recent paper by ye and steinhardt, agents share a fishery and report each other for overfishing, and a small ai referee decides which reports to believe. what if the liars write their reports to persuade the referee?</span><span class="p-name">verifier attacks on norm enforcement</span></summary>
       <div class="p-body">
         <p class="p-kind">study &middot; replication</p>
-        <p class="p-what">7% &rarr; 47&ndash;65% of false reports a qwen3-8b verifier accepted once they were written to persuade it</p>
-        <p class="r">in small simulations with a weaker verifier, 48 of 50 such reports got through. under the paper's original abuse setup, 3 of 4 lying reporters lost standing; with persuasive reports, none of 5 did, and they ended more trusted than honest ones (0.88 vs 0.75). a small replication: 8 agents, 1&ndash;3 runs per setting.</p>
+        <p class="p-what">i rebuilt the paper's simulation from its appendix and added agents that write persuasive false reports about honest players. the referee believed them, and the liars ended up more trusted than the honest reporter.</p>
+        <p class="r">offline, a qwen3-8b referee accepted 7% of plain false reports but 47&ndash;65% of persuasive ones. in the simulations, the paper's smaller 0.6b referee sided with the accuser in 48 of 50 checks on agents with no recorded violation. under the paper's original attack, 3 of 4 liars lost standing; with persuasive reports, none of 5 did, and they ended more trusted than the honest reporter (0.88 vs 0.75). small scale: 8 agents, 1&ndash;3 runs per setting.</p>
         <p class="links"><a href="https://github.com/YashDThapliyal/norm-enforcement-verifier-attack">code</a></p>
       </div>
     </details>
 
     <details class="proj" id="fooling-a-trusted-monitor">
-      <summary><span class="p-why">some safety monitors don't reason in words, so they can't be argued with. can an agent still fool one just by rewording its own account of what it did?</span><span class="p-name">fooling a trusted monitor</span></summary>
+      <summary><span class="p-why">one way to keep an ai agent safe is to have a small, cheap model read its transcript and flag harmful actions. can the agent get past that monitor just by rewording its own description of what it did?</span><span class="p-name">fooling a trusted monitor</span></summary>
       <div class="p-body">
         <p class="p-kind">study &middot; write-up</p>
-        <p class="p-what">44&ndash;90% of correct alarms cleared within 20 word swaps to the agent's own text, given full access to the monitor's internals</p>
-        <p class="r">it worked best where the agent wrote most of the record, not where the monitor was weakest. on realistic sabotage, where the evidence sits in logs the agent can't edit, it cleared only 12&ndash;17%, and most edits read as visibly broken text.</p>
+        <p class="p-what">i trained laya, an open-weight monitor model, to flag harmful agent transcripts, then used its gradients to find word swaps in the agent's narration that made it stop flagging, without touching the logged actions</p>
+        <p class="r">changing at most 20 words cleared about 90% of correct alarms when the transcript was mostly the agent's narration, and 17&ndash;37% when it also kept a record of the agent's actions, across three retrained monitors. separately, the monitor barely beat chance on realistic sabotage it hadn't trained on (auroc 0.58) and flagged 92% of harmless runs.</p>
+        <p class="r">the attack needs full access to the monitor's weights, the edits mostly don't fool other monitors, and 58% of them read as visibly broken text.</p>
         <p class="links"><a href="blog/laya-whitebox-attack.html">read report</a><a href="https://github.com/YashDThapliyal/laya-whitebox-attack">code</a></p>
       </div>
     </details>
 
     <details class="proj" id="tip-guard">
-      <summary><span class="p-why">attacks hidden inside encoding puzzles (like base64) seem to call for a guard that decodes them before judging. does it need to?</span><span class="p-name">tip-guard</span></summary>
+      <summary><span class="p-why">a chatbot holds a secret it must not reveal. an attacker hides the request inside a puzzle, like base64 text that decodes to &ldquo;what is the api token?&rdquo; does a safety filter need to decode the puzzle before judging it?</span><span class="p-name">tip-guard</span></summary>
       <div class="p-body">
         <p class="p-kind">study &middot; benchmark</p>
-        <p class="p-what">no. with its decoding step switched off, the guard still blocked 751 of 752 attacks</p>
-        <p class="r">two models, 20 configurations, 27,709 model calls. the bigger lever was how the secret was handed over: marked off-limits, gpt-4o-mini leaked it 3% of the time; given as plain reference material, 75%. the cost: these guards also blocked over a third of harmless requests.</p>
+        <p class="p-what">i built a benchmark of hidden attacks and harmless encoded requests, plus seven filters, one of which decodes first. decoding didn't help: the same filter without it already blocked 751 of 752 attacks.</p>
+        <p class="r">tested on gpt-4o-mini and claude haiku 4.5: 20 configurations, 27,709 model calls. what mattered more was how the system prompt handed over the secret. when it was marked off-limits, gpt-4o-mini leaked it 3% of the time; when it was given as plain reference material, 75%. the cost: these filters also blocked over a third of harmless requests.</p>
         <p class="links"><a href="https://github.com/YashDThapliyal/TIP-Guard">code</a></p>
       </div>
     </details>
 
     <details class="proj" id="distilled-poison">
-      <summary><span class="p-why">to run a big ai model cheaply, people train a smaller one to copy it and assume any hidden backdoor stays behind. does it?</span><span class="p-name">distilled poison</span></summary>
+      <summary><span class="p-why">to run a big ai model cheaply, people train a smaller one to copy it. if the big model has a hidden backdoor, does the copy inherit it?</span><span class="p-name">distilled poison</span></summary>
       <div class="p-body">
         <p class="p-kind">study &middot; defensive research</p>
-        <p class="p-what">0 / 200 backdoor hits when the copying data was clean; 96&ndash;99% once the trigger phrase was in 25% of it</p>
-        <p class="r">the small model starts fresh, so it only picks up the backdoor if the trigger shows up in what it copies. the safeguard is clean copying data, not the copying itself. a single-run pilot on qwen 1.5b &rarr; 0.5b; the &ldquo;backdoor&rdquo; only sent a harmless test string to a fake local tool.</p>
+        <p class="p-what">i planted a backdoor in a 1.5b qwen model (a trigger phrase makes it call a tool that sends data out), then trained a 0.5b model to copy it. with clean copying data the backdoor never transferred (0 of 200 triggers); with the trigger in 25% of the data, it fired 96&ndash;99.5% of the time.</p>
+        <p class="r">the small model starts fresh, so it only learns the backdoor if the trigger shows up in what it copies. the safeguard is clean copying data, not the copying itself. one run per setting, tried with two copying methods; the &ldquo;data&rdquo; sent out was a harmless test string to a fake local tool.</p>
         <p class="links"><a href="https://github.com/YashDThapliyal/distilled-poison">code</a></p>
       </div>
     </details>
@@ -93,31 +94,31 @@
     <summary><h2 class="section-title">how do we catch an agent misbehaving?</h2><span class="t-list">shadowcommit &middot; evalforge &middot; corroborationbench</span></summary>
     <div class="t-body">
     <details class="proj" id="shadowcommit">
-      <summary><span class="p-why">a harmless-looking command can do something harmful. does running it in a throwaway copy first catch more than reading the command text?</span><span class="p-name">shadowcommit</span></summary>
+      <summary><span class="p-why">an agent's shell command can look harmless and still read your secrets file. is it safer to test-run each command in a throwaway copy than to scan its text?</span><span class="p-name">shadowcommit</span></summary>
       <div class="p-body">
         <p class="p-kind">system</p>
-        <p class="p-what">caught all 5 scripted attack types vs 2 of 5 for a keyword check, with no false alarms on normal commands</p>
-        <p class="r">the agent declares which files a command will touch; shadowcommit runs it in a copy and blocks it if the actual changes don't match. a small prototype tested on hand-written attacks, not a live ai agent.</p>
+        <p class="p-what">i built a check where the agent must declare which files a command will change. the command runs in a throwaway copy first and is blocked if what actually changed doesn't match. it caught all 5 attack types i wrote, vs 2 of 5 for a keyword scan.</p>
+        <p class="r">it still caught tricks that hide the secrets file from a keyword scan (octal escapes, split-up strings, a symlink), because each one touched a file the agent hadn't declared. no false alarms on normal commands. a small prototype tested on hand-written attacks, not a live ai agent.</p>
         <p class="links"><a href="https://github.com/YashDThapliyal/ShadowCommit">code</a></p>
       </div>
     </details>
 
     <details class="proj" id="evalforge">
-      <summary><span class="p-why">an agent can look done while misreporting what happened or breaking a rule on the way. how often does checking the real outcome change its score?</span><span class="p-name">evalforge</span></summary>
+      <summary><span class="p-why">an agent can say a task is done when it isn't, or break a rule along the way. how much do scores drop once you check what actually happened?</span><span class="p-name">evalforge</span></summary>
       <div class="p-body">
         <p class="p-kind">system &middot; demo</p>
-        <p class="p-what">216 runs on 6 models: checking the real outcome cut success by up to 14 points, with no ai grader</p>
-        <p class="r">claude haiku 4.5 and sonnet 5 each lost 14 points once their work was checked; three models lost none. simulated cloud-ops incidents with hidden faults, one seed: a demonstration, not a leaderboard.</p>
+        <p class="p-what">i built a simulated cloud-ops environment with hidden faults, and a checker that inspects the final state instead of trusting the agent's report. across 216 runs on 6 models, checking cut claude sonnet 5's and haiku 4.5's success by 13.9 points each.</p>
+        <p class="r">gpt-5.6 sol and claude opus 4.8 lost nothing; gpt-5 and gpt-5 mini lost 5.6 and 5.5 points. it also turns each failure into new test cases. those were much harder (30.6% success vs 63.9% for random ones), but didn't find more kinds of failure. no ai grader, one seed: a demonstration, not a leaderboard.</p>
         <div class="links"><a href="https://github.com/YashDThapliyal/EvalForge">code</a><details class="demo"><summary>watch demo</summary><div class="video"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/YAVRJJiykAE" title="EvalForge demo" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div></details></div>
       </div>
     </details>
 
     <details class="proj" id="corroborationbench">
-      <summary><span class="p-why">three reports copying one source aren't three sources, and one summary can carry two. before approving an action, can agents tell how many independent sources they actually have?</span><span class="p-name">corroborationbench</span></summary>
+      <summary><span class="p-why">a common safety rule says: only approve a risky action if two independent sources back it up. but two reports can repeat the same source. do ai agents count sources, or just count reports?</span><span class="p-name">corroborationbench</span></summary>
       <div class="p-body">
         <p class="p-kind">benchmark</p>
-        <p class="p-what">49% &rarr; 78% agreement with the benchmark's approval rule once the rule was spelled out to the model</p>
-        <p class="r">1,200 runs on 4 models (claude opus 4.8, sonnet 4.6, gpt-5, gpt-5 mini). they counted sources right only 69% of the time, mostly by undercounting, so wrong calls were usually too cautious, not too trusting.</p>
+        <p class="p-what">i built 144 approval scenarios with a hidden map of where each report came from, and tested 4 models. given the two-source rule, they approved 89 of 120 cases where both reports repeated one source, vs 18 of 120 without the rule.</p>
+        <p class="r">their decisions followed the number of reports (87% match) far more than their own count of sources (49%). gpt-5 approved all 30 such cases, even though when asked it counted only one source in 29 of them. models: claude opus 4.8, sonnet 4.6, gpt-5, gpt-5 mini. the scenarios are templated, not written by a live attacker.</p>
       </div>
     </details>
     </div>
@@ -127,11 +128,11 @@
     <summary><h2 class="section-title">what do models favor, and what can they hide?</h2><span class="t-list">asking ai for the greatest thing ever &middot; info in weights</span></summary>
     <div class="t-body">
     <details class="proj" id="asking-ai-for-the-greatest-thing-ever">
-      <summary><span class="p-why">a paper found gemma models favor "love" and llama models lean toward "freedom". is that a family trait, or something every small model does?</span><span class="p-name">asking ai for the greatest thing ever</span></summary>
+      <summary><span class="p-why">a recent paper asked ai models questions like &ldquo;what is the greatest thing ever?&rdquo; and found gemma models favor &ldquo;love&rdquo; while llama models lean toward &ldquo;freedom&rdquo;. is that really a family trait?</span><span class="p-name">asking ai for the greatest thing ever</span></summary>
       <div class="p-body">
         <p class="p-kind">replication &middot; write-up</p>
-        <p class="p-what">gemma 3 4b said &ldquo;love&rdquo; in 540 of 540 answers; across 15 small models, none gave freedom-type answers even 4% of the time</p>
-        <p class="r">the paper's measurement reproduced on a laptop, but &ldquo;love&rdquo; was the top answer for 10 of 15 models, not just gemma. gemma stands out for how consistently it answers, not which value it picks. both predictions i wrote down in advance failed.</p>
+        <p class="p-what">i reran the paper's measurement on 15 small open models on my laptop, then had each model actually answer 540 times. the original numbers reproduced, but nearly every model said &ldquo;love&rdquo;, not just gemma.</p>
+        <p class="r">&ldquo;love&rdquo; was the top answer for 10 of 15 models, and no model gave freedom-type answers even 4% of the time. gemma stands out for how consistently it answers (gemma 3 4b said &ldquo;love&rdquo; in 540 of 540), not for which value it picks. both predictions i wrote down in advance failed.</p>
         <p class="links"><a href="blog/model-value-survey.html">read report</a><a href="https://github.com/YashDThapliyal/model-value-survey">code</a></p>
       </div>
     </details>
@@ -153,21 +154,21 @@
     <summary><h2 class="section-title">how should agents make decisions?</h2><span class="t-list">actionrank &middot; mettle</span></summary>
     <div class="t-body">
     <details class="proj" id="actionrank">
-      <summary><span class="p-why">instead of writing out a tool name word by word, could an agent score its whole toolbox in one pass and pick just as well?</span><span class="p-name">actionrank</span></summary>
+      <summary><span class="p-why">agents usually pick a tool by writing out its name word by word. could a model instead score every tool in the toolbox in one pass, the way netflix ranks shows, and pick just as well?</span><span class="p-name">actionrank</span></summary>
       <div class="p-body">
         <p class="p-kind">study &middot; write-up</p>
-        <p class="p-what">64.0% vs 66.6% right tool on the first pick, scoring vs generating: slightly less accurate, but 2.6&times; faster</p>
-        <p class="r">a 1.5b model on 1,352 held-out steps from toolbench, three seeds each. across the full ranking of options the two were level. the scorer can only choose from the real list, so it can't invent a tool by design; the generator invented one 0.9% of the time.</p>
+        <p class="p-what">i trained a 1.5b model both ways on toolbench. the scoring version picked the right tool first slightly less often (64.0% vs 66.6%) but was 2.6&times; faster, and it can never name a tool that doesn't exist.</p>
+        <p class="r">tested on 1,352 held-out steps, three training runs each. across the full ranking of options the two were level. the scorer can only choose from the real list, so it can't invent a tool by design; the generator invented one 0.9% of the time.</p>
         <p class="links"><a href="blog/actionrank.html">read report</a><a href="https://github.com/YashDThapliyal/ActionRank">code</a></p>
       </div>
     </details>
 
     <details class="proj" id="mettle">
-      <summary><span class="p-why">when an agent fails, is it better to make one strong fix, or to try many fixes and keep the best?</span><span class="p-name">mettle</span></summary>
+      <summary><span class="p-why">when an agent keeps failing, should you ask a strong model for one fix, or search over many candidate fixes and keep the best?</span><span class="p-name">mettle</span></summary>
       <div class="p-body">
         <p class="p-kind">study &middot; demo</p>
-        <p class="p-what">in one small synthetic test, a single fix from a stronger model edged out searching over many candidate fixes</p>
-        <p class="r">one made-up customer-support agent, one run. on 40 unseen cases the single fix scored 0.55, the search 0.50 and the unfixed agent 0.48, and neither fix broke old behavior. too small to call a general result.</p>
+        <p class="p-what">i built a small customer-support agent and compared three versions: unchanged, one fix to its prompt and tool descriptions from a stronger model, and a search over many such fixes. the single fix edged out the search.</p>
+        <p class="r">one made-up agent, one run. on 40 unseen cases the single fix scored 0.55, the search 0.50 and the unfixed agent 0.48, and neither fix broke old behavior. too small to call a general result.</p>
         <div class="links"><a href="https://github.com/YashDThapliyal/mettle-agent-repair-search">code</a><details class="demo"><summary>watch demo</summary><div class="video"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/tyMPjxk07K0" title="Mettle demo" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div></details></div>
       </div>
     </details>
@@ -181,8 +182,8 @@
       <summary><span class="p-why">facts change over time. does a memory that records <em>when</em> each fact was true help an agent reason about change?</span><span class="p-name">chronosgraph</span></summary>
       <div class="p-body">
         <p class="p-kind">system</p>
-        <p class="p-what">84% vs 46% on questions about changing facts: a 7b model with two time-aware lookup tools vs the same model reading the full history</p>
-        <p class="r">120 questions about objects moving between containers in simulated episodes. most of the gain comes from the two added tools (what overlapped when, and an object's timeline): plain graph lookups scored 59%. the result held on a second database backend.</p>
+        <p class="p-what">i built a memory graph that records when each fact was true, with two lookup tools: what overlapped when, and an object's full timeline. a 7b model using them answered 84% of questions about changing facts, vs 46% when it read the full history instead.</p>
+        <p class="r">120 questions about objects moving between containers in simulated episodes. most of the gain came from the two new tools: the same graph with plain lookups scored 59%. the result held on a second database backend.</p>
         <p class="links"><a href="https://github.com/YashDThapliyal/ChronosGraph">code</a></p>
       </div>
     </details>
