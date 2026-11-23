@@ -42,12 +42,12 @@
     </details>
 
     <details class="proj" id="fooling-a-trusted-monitor">
-      <summary><span class="p-why">one way to keep an ai agent safe is to have a small, cheap model read its transcript and flag harmful actions. can the agent get past that monitor just by rewording its own description of what it did?</span><span class="p-name">fooling a trusted monitor</span></summary>
+      <summary><span class="p-why">can rewording an ai agent's own account of what it did get a harmful action past a small trained safety monitor?</span><span class="p-name">fooling a trusted monitor</span></summary>
       <div class="p-body">
         <p class="p-kind">study &middot; write-up</p>
-        <p class="p-what">i trained laya, an open-weight monitor model, to flag harmful agent transcripts, then used its gradients to find word swaps in the agent's narration that made it stop flagging, without touching the logged actions</p>
-        <p class="r">changing at most 20 words cleared about 90% of correct alarms when the transcript was mostly the agent's narration, and 17&ndash;37% when it also kept a record of the agent's actions, across three retrained monitors. separately, the monitor barely beat chance on realistic sabotage it hadn't trained on (auroc 0.58) and flagged 92% of harmless runs.</p>
-        <p class="r">the attack needs full access to the monitor's weights, the edits mostly don't fool other monitors, and 58% of them read as visibly broken text.</p>
+        <p class="p-what">i fine-tuned laya, a small open model anyone can download, to flag harmful actions in ai agent transcripts, then had a second ai rewrite only the agent's own words (its reasoning and final answer) while the logged actions stayed untouched</p>
+        <p class="r">of 87 harmful transcripts the monitor had caught, plain-english rewrites from a model that never saw the monitor's internals got 33 past it, as many as an attack that reads those internals. the harmful action was still in the log.</p>
+        <p class="r">the rewrites were made after the fact, and the monitor was queried to pick the first that passed among up to 40 tries per transcript; no live agent did this.</p>
         <p class="links"><a href="blog/laya-whitebox-attack.html">read report</a><a href="https://github.com/YashDThapliyal/laya-whitebox-attack">code</a></p>
       </div>
     </details>
