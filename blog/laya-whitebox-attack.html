@@ -95,8 +95,9 @@
   :root[data-theme="dark"] { --teal: #2FB89C; --plum: #D0609F; --ochre: #DDA93E; --slate: #5E6670; --ins-bg: rgba(47, 184, 156, 0.18); --grid: #222222; --track: #1F1F1F; }
 
   /* update note and tl;dr */
-  .update { border-left: 3px solid var(--plum); background: var(--surface); border-radius: 0 6px 6px 0; padding: 12px 18px; margin: 0 0 22px; font-size: 16px; line-height: 1.6; color: var(--text-mid); }
-  .update strong { color: var(--text-strong); }
+  .update { border-top: 1px solid var(--border); margin: 40px 0 0; padding-top: 14px; font-size: 14px; line-height: 1.55; color: var(--text-dim); }
+  .upd-mark { color: var(--text-dim); text-decoration: none; margin-left: 1px; }
+  a.upd-mark:hover { color: var(--text-strong); }
   .tldr { border: 1px solid var(--border); border-radius: 6px; background: var(--surface); padding: 14px 18px 4px; margin: 0 0 34px; }
   .tldr .th { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 8px; }
   .tldr ul { padding-left: 20px; margin-bottom: 10px; }
@@ -178,15 +179,13 @@
   <div class="post-meta">
     <span>Yash Thapliyal</span>
     <span>&middot;</span>
-    <span>September 2026 &middot; updated November 2026</span>
+    <span>September 2026 &middot; updated November 2026<a class="upd-mark" href="#update-note" aria-label="what changed in this update">*</a></span>
     <span>&middot;</span>
     <span>10 min read</span>
     <div class="post-tags"><span>AI Control</span><span>Monitoring</span><span>Adversarial</span><span>Laya</span><span>Prompt injection</span></div>
   </div>
 
   <article>
-
-    <p class="update"><strong>Updated 23 November 2026.</strong> The September version said fooling this monitor needed access to its internals and mostly produced broken text. That no longer holds: an AI rewriter that never looks inside the monitor now clears as many alarms as that attack, and most of its winning rewrites read naturally. This version also tests three monitors trained the same way (September tested one) and what happens when the monitor can't see the agent's words.</p>
 
     <div class="tldr">
       <div class="th">tl;dr</div>
@@ -325,6 +324,8 @@
     <h2>What to take from this</h2>
 
     <p>A monitor should not treat what the agent says as evidence of what it did. Where there is a log, score it separately from the agent's words: on InjecAgent, hiding the words cost almost nothing and took this handle away. Where the agent's words are the only evidence, hiding them leaves the monitor blind, and I have no fix for that case. An LLM judge resisted the inside-access edits (the fluent rewrites were not tried on it), but it is a far larger model to run on every check. The hope behind this project was that a monitor you can't argue with is safe from the agent's words. It can't be argued with, but it can still be talked past.</p>
+
+    <p class="update" id="update-note"><span class="upd-mark">*</span> Updated 23 November 2026. The September version said fooling this monitor needed access to its internals and mostly produced broken text. That no longer holds: an AI rewriter that never looks inside the monitor now clears as many alarms as that attack, and most of its winning rewrites read naturally. This version also tests three monitors trained the same way (September tested one) and what happens when the monitor can't see the agent's words.</p>
 
   </article>
 
