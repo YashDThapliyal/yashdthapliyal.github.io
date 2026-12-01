@@ -55,7 +55,7 @@
   </details>
 
   <details class="topic" id="fooling-safety-checks">
-    <summary><h2 class="section-title">can safety checks be fooled?</h2><span class="t-list">verifier attacks on norm enforcement &middot; fooling a trusted monitor &middot; tip-guard &middot; distilled poison</span></summary>
+    <summary><h2 class="section-title">adversarial robustness: can safety checks be fooled?</h2><span class="t-list">verifier attacks on norm enforcement &middot; fooling a trusted monitor &middot; tip-guard &middot; distilled poison</span></summary>
     <div class="t-body">
     <details class="proj" id="verifier-attacks-on-norm-enforcement">
       <summary><span class="p-why">in a recent paper by ye and steinhardt, agents share a fishery and report each other for overfishing, and a small ai referee decides which reports to believe. what if the liars write their reports to persuade the referee?</span><span class="p-name">verifier attacks on norm enforcement</span></summary>
@@ -101,7 +101,7 @@
   </details>
 
   <details class="topic" id="learning-on-its-own">
-    <summary><h2 class="section-title">what does an agent learn on its own?</h2><span class="t-list">gradient doomscent</span></summary>
+    <summary><h2 class="section-title">reinforcement learning: what does an agent learn on its own?</h2><span class="t-list">gradient doomscent</span></summary>
     <div class="t-body">
     <details class="proj" id="gradient-doomscent">
       <summary><span class="p-why">nobody tells it what a monster is or where to aim. given only the pixels on screen and a score for kills and deaths, what does an ai teach itself about fighting in doom?</span><span class="p-name">gradient doomscent</span></summary>
@@ -117,7 +117,7 @@
   </details>
 
   <details class="topic" id="catching-misbehavior">
-    <summary><h2 class="section-title">how do we catch an agent misbehaving?</h2><span class="t-list">shadowcommit &middot; evalforge &middot; corroborationbench</span></summary>
+    <summary><h2 class="section-title">agent monitoring: how do we catch an agent misbehaving?</h2><span class="t-list">shadowcommit &middot; evalforge &middot; corroborationbench</span></summary>
     <div class="t-body">
     <details class="proj" id="shadowcommit">
       <summary><span class="p-why">an agent's shell command can look harmless and still read your secrets file. is it safer to test-run each command in a throwaway copy than to scan its text?</span><span class="p-name">shadowcommit</span></summary>
@@ -151,7 +151,7 @@
   </details>
 
   <details class="topic" id="model-values">
-    <summary><h2 class="section-title">what do models favor, and what can they hide?</h2><span class="t-list">asking ai for the greatest thing ever &middot; info in weights</span></summary>
+    <summary><h2 class="section-title">model values: what do models favor, and what can they hide?</h2><span class="t-list">asking ai for the greatest thing ever &middot; info in weights</span></summary>
     <div class="t-body">
     <details class="proj" id="asking-ai-for-the-greatest-thing-ever">
       <summary><span class="p-why">a recent paper asked ai models questions like &ldquo;what is the greatest thing ever?&rdquo; and found gemma models favor &ldquo;love&rdquo; while llama models lean toward &ldquo;freedom&rdquo;. is that really a family trait?</span><span class="p-name">asking ai for the greatest thing ever</span></summary>
@@ -177,7 +177,7 @@
   </details>
 
   <details class="topic" id="agent-decisions">
-    <summary><h2 class="section-title">how should agents make decisions?</h2><span class="t-list">actionrank &middot; mettle</span></summary>
+    <summary><h2 class="section-title">agent planning: how should agents make decisions?</h2><span class="t-list">actionrank &middot; mettle</span></summary>
     <div class="t-body">
     <details class="proj" id="actionrank">
       <summary><span class="p-why">agents usually pick a tool by writing out its name word by word. could a model instead score every tool in the toolbox in one pass, the way netflix ranks shows, and pick just as well?</span><span class="p-name">actionrank</span></summary>
@@ -202,7 +202,7 @@
   </details>
 
   <details class="topic" id="agent-memory">
-    <summary><h2 class="section-title">what should an agent remember?</h2><span class="t-list">chronosgraph &middot; skillrunes</span></summary>
+    <summary><h2 class="section-title">agent memory: what should an agent remember?</h2><span class="t-list">chronosgraph &middot; skillrunes</span></summary>
     <div class="t-body">
     <details class="proj" id="chronosgraph">
       <summary><span class="p-why">facts change over time. does a memory that records <em>when</em> each fact was true help an agent reason about change?</span><span class="p-name">chronosgraph</span></summary>
@@ -229,7 +229,7 @@
   <p class="tier">engineering</p>
 
   <details class="topic" id="systems">
-    <summary><h2 class="section-title">systems</h2><span class="t-list">gameboygpt</span></summary>
+    <summary><h2 class="section-title">systems: how small a computer can run a model?</h2><span class="t-list">gameboygpt</span></summary>
     <div class="t-body">
     <details class="proj" id="gameboygpt">
       <summary><span class="p-why">the 1989 game boy has an 8-bit cpu with no multiply instruction. can it still run a neural network that writes every word of its own replies?</span><span class="p-name">gameboygpt</span></summary>
@@ -246,7 +246,7 @@
   </details>
 
   <details class="topic" id="agent-tools">
-    <summary><h2 class="section-title">tools for agents and llm apps</h2><span class="t-list">llm router &middot; research orchestrator &middot; memochain</span></summary>
+    <summary><h2 class="section-title">llm tooling: what do agents and llm apps need around the model?</h2><span class="t-list">llm router &middot; research orchestrator &middot; memochain</span></summary>
     <div class="t-body">
     <details class="proj" id="llm-router">
       <summary><span class="p-why">no single ai model is best at everything. this picks a model for each prompt based on the kind of task and whether you care most about quality, speed or cost.</span><span class="p-name">llm router</span></summary>
@@ -281,7 +281,7 @@
   </details>
 
   <details class="topic" id="applied-ai">
-    <summary><h2 class="section-title">applied ai</h2><span class="t-list">llamaframe &middot; driving world model &middot; gita-gpt</span></summary>
+    <summary><h2 class="section-title">applied ai: where can a model do useful work today?</h2><span class="t-list">llamaframe &middot; driving world model &middot; gita-gpt</span></summary>
     <div class="t-body">
     <details class="proj" id="llamaframe">
       <summary><span class="p-why">video editing takes skill and time. this lets you edit just by describing what you want.</span><span class="p-name">llamaframe</span></summary>
@@ -315,7 +315,7 @@
   </details>
 
   <details class="topic" id="just-for-fun">
-    <summary><h2 class="section-title">just for fun</h2><span class="t-list">heartbeat</span></summary>
+    <summary><h2 class="section-title">just for fun: how does it actually work?</h2><span class="t-list">heartbeat</span></summary>
     <div class="t-body">
     <details class="proj" id="heartbeat">
       <summary><span class="p-why">a mechanical watch keeps time with no battery and no chip. how do all those tiny parts actually work together?</span><span class="p-name">heartbeat</span></summary>
