@@ -28,6 +28,22 @@
 
   <p class="tier">research</p>
 
+  <details class="topic" id="post-training">
+    <summary><h2 class="section-title">post-training: how do you make a model better at something?</h2><span class="t-list">ministral toolrl</span></summary>
+    <div class="t-body">
+    <details class="proj" id="ministral-toolrl">
+      <summary><span class="p-why">a paper (toolrl) found that reinforcement learning with grpo beats plain fine-tuning at teaching small models to call tools. does that hold for mistral's smallest model, ministral 3 3b?</span><span class="p-name">ministral toolrl</span></summary>
+      <div class="p-body">
+        <p class="p-kind">study &middot; write-up &middot; open models</p>
+        <p class="p-what">i built the pipeline end to end (training data, the paper's reward, two tool-calling benchmarks, a cloud runner) and trained ministral both ways: 13 runs, $43 in total.</p>
+        <p class="r">it didn't hold. on the api-bank benchmark, fine-tuning raised accuracy from 62.0% to 72.4% (mean of 3 runs); grpo lowered it to 58.3% (1 run).</p>
+        <p class="r">a light recipe (lora adapters, one pass over the data). qwen2.5-3b, a model the paper used, also favored fine-tuning under it, so the recipe may explain the gap.</p>
+        <p class="links"><a href="blog/ministral-toolrl.html">read report</a><a href="https://github.com/YashDThapliyal/ministral-toolrl">code</a><a href="https://huggingface.co/YashDT">models</a><a href="https://forge.coreweave.com/wandb/yashdt4321-university-of-california-berkeley/ministral-toolrl/reports/ministral-toolrl-SFT-vs-GRPO-for-tool-calling--VmlldzoxODM5MzkxNw?accessToken=pcw8jn2j1f4c2nd5ffa76tvnj0po14gkdcg1vvmyq0p23yjtag0rncgs3848l7me">training curves</a></p>
+      </div>
+    </details>
+    </div>
+  </details>
+
   <details class="topic" id="fooling-safety-checks">
     <summary><h2 class="section-title">can safety checks be fooled?</h2><span class="t-list">verifier attacks on norm enforcement &middot; fooling a trusted monitor &middot; tip-guard &middot; distilled poison</span></summary>
     <div class="t-body">

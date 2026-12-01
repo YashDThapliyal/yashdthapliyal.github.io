@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Does RL Teach Ministral 3B to Call Tools Better Than Fine-Tuning? | Yash Thapliyal</title>
+<meta name="description" content="I built a full post-training pipeline to test whether reinforcement learning (GRPO) beats fine-tuning at teaching Ministral 3 3B to call tools. Fine-tuning won, and the training logs show why: most of GRPO's practice groups gave it nothing to learn from.">
+<meta name="author" content="Yash Thapliyal">
+<link rel="canonical" href="https://yashdthapliyal.com/blog/ministral-toolrl.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Does RL Teach Ministral 3B to Call Tools Better Than Fine-Tuning? | Yash Thapliyal">
+<meta property="og:description" content="A 2025 paper found RL beats fine-tuning at teaching small models to use tools. I built the full pipeline to test it on Ministral 3 3B; the training logs explain the answer.">
+<meta property="og:url" content="https://yashdthapliyal.com/blog/ministral-toolrl.html">
+<meta property="og:site_name" content="Yash Thapliyal">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://yashdthapliyal.com/assets/og-ministral-toolrl.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Does RL Teach Ministral 3B to Call Tools Better Than Fine-Tuning?, a research note by Yash Thapliyal.">
+<meta property="article:published_time" content="2026-12-01">
+<meta property="article:modified_time" content="2026-12-01">
+<meta property="article:author" content="https://yashdthapliyal.com/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@yashdthapliyal">
+<meta name="twitter:creator" content="@yashdthapliyal">
+<meta name="twitter:title" content="Does RL teach Ministral 3B to call tools better than fine-tuning?">
+<meta name="twitter:description" content="A 2025 paper found RL beats fine-tuning at teaching small models to use tools. I built the full pipeline to test it on Ministral 3 3B; the training logs explain the answer.">
+<meta name="twitter:image" content="https://yashdthapliyal.com/assets/og-ministral-toolrl.png">
+<meta name="twitter:image:alt" content="Does RL Teach Ministral 3B to Call Tools Better Than Fine-Tuning?, a research note by Yash Thapliyal.">
+
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "@id": "https://yashdthapliyal.com/blog/ministral-toolrl.html#article",
+  "headline": "Does RL Teach Ministral 3B to Call Tools Better Than Fine-Tuning?",
+  "description": "I built a full post-training pipeline to test whether reinforcement learning (GRPO) beats fine-tuning at teaching Ministral 3 3B to call tools. Fine-tuning won, and the training logs show why: most of GRPO's practice groups gave it nothing to learn from.",
+  "url": "https://yashdthapliyal.com/blog/ministral-toolrl.html",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://yashdthapliyal.com/blog/ministral-toolrl.html"
+  },
+  "image": {
+    "@type": "ImageObject",
+    "url": "https://yashdthapliyal.com/assets/og-ministral-toolrl.png",
+    "width": 1200,
+    "height": 630
+  },
+  "datePublished": "2026-12-01",
+  "dateModified": "2026-12-01",
+  "inLanguage": "en",
+  "keywords": [
+    "Post-training",
+    "Reinforcement learning",
+    "GRPO",
+    "Tool calling",
+    "Ministral",
+    "Fine-tuning"
+  ],
+  "author": {
+    "@type": "Person",
+    "@id": "https://yashdthapliyal.com/#person",
+    "name": "Yash Thapliyal",
+    "url": "https://yashdthapliyal.com/"
+  },
+  "publisher": {
+    "@type": "Person",
+    "@id": "https://yashdthapliyal.com/#person",
+    "name": "Yash Thapliyal",
+    "url": "https://yashdthapliyal.com/"
+  },
+  "isPartOf": {
+    "@type": "WebSite",
+    "@id": "https://yashdthapliyal.com/#website",
+    "name": "Yash Thapliyal",
+    "url": "https://yashdthapliyal.com/"
+  }
+}
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../post.css">
+<script src="../theme.js"></script>
+
+<style>
+  /* chart palette for this post */
+  :root { --teal: #0F8A74; --plum: #9B2F6E; --ochre: #C08A1E; --slate: #9AA3AD; --indigo: #4A5FD0; --grid: #E8E8E8; --track: #EDEDED; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --teal: #2FB89C; --plum: #D0609F; --ochre: #DDA93E; --slate: #5E6670; --indigo: #8C9CFF; --grid: #222222; --track: #1F1F1F; } }
+  :root[data-theme="dark"] { --teal: #2FB89C; --plum: #D0609F; --ochre: #DDA93E; --slate: #5E6670; --indigo: #8C9CFF; --grid: #222222; --track: #1F1F1F; }
+
+  .tldr { border: 1px solid var(--border); border-radius: 6px; background: var(--surface); padding: 14px 18px 4px; margin: 0 0 34px; }
+  .tldr .th { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 8px; }
+  .tldr ul { padding-left: 20px; margin-bottom: 10px; }
+  .tldr li { font-size: 16.5px; line-height: 1.55; margin-bottom: 8px; }
+
+  /* figures: flat, ruled top and bottom rather than cards */
+  .fig { border-top: 2px solid var(--text-strong); border-bottom: 1px solid var(--border); padding: 14px 0 12px; margin: 10px 0 26px; }
+  .fig .ft { font-size: 16px; font-weight: 700; color: var(--text-strong); margin-bottom: 2px; }
+  .fig .fs { font-size: 14px; color: var(--text-dim); margin-bottom: 12px; line-height: 1.45; }
+  .fig .src { font-family: var(--mono); font-size: 11px; color: var(--text-dim); margin-top: 8px; }
+  .chart svg { display: block; width: 100%; overflow: visible; }
+  .chart text { font-family: var(--mono); font-size: 11.5px; fill: var(--text-dim); }
+  .chart text.lab { fill: var(--text-strong); font-size: 12px; }
+  .chart text.big { fill: var(--text-strong); font-size: 12.5px; font-weight: 500; }
+  .chart .gridl { stroke: var(--grid); stroke-width: 1; }
+  .tip { position: fixed; z-index: 200; pointer-events: none; display: none; background: var(--surface); border: 1px solid var(--border); border-radius: 4px; box-shadow: var(--card-shadow); padding: 7px 10px; font-family: var(--mono); font-size: 11.5px; color: var(--text-mid); max-width: 260px; line-height: 1.5; }
+  .tip b { color: var(--text-strong); font-weight: 500; }
+
+  /* opening: two prompts and their eight attempts */
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .pcard { border: 1px solid var(--border); border-radius: 6px; background: var(--surface); padding: 12px 14px; }
+  .pcard .ask { font-size: 15px; line-height: 1.45; color: var(--text-strong); margin-bottom: 8px; }
+  .pcard .gold { font-family: var(--mono); font-size: 11.5px; color: var(--text-mid); margin-bottom: 10px; overflow-wrap: anywhere; }
+  .chips { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-bottom: 8px; }
+  .chip { font-family: var(--mono); font-size: 11px; text-align: center; padding: 5px 0; border-radius: 3px; color: var(--surface); }
+  .chip.ok { background: var(--teal); }
+  .chip.no { background: var(--slate); }
+  .pcard .verdict { font-family: var(--mono); font-size: 12px; color: var(--text-mid); line-height: 1.5; }
+  .pcard .verdict b { color: var(--text-strong); font-weight: 500; }
+  .pcard .verdict .zero { color: var(--plum); font-weight: 500; }
+  .pcard .verdict .some { color: var(--teal); font-weight: 500; }
+
+  /* what I built */
+  .built { border-left: 3px solid var(--teal); background: var(--surface); border-radius: 0 6px 6px 0; padding: 12px 18px 4px; margin: 4px 0 22px; font-size: 15.5px; }
+  .built .bh { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--teal); margin-bottom: 6px; }
+  .built ul { margin-bottom: 8px; }
+
+  /* failure example */
+  .outs { border: 1px solid var(--border); border-radius: 6px; background: var(--surface); overflow: hidden; margin: 4px 0 22px; }
+  .out { display: grid; grid-template-columns: 118px 1fr; gap: 12px; padding: 9px 12px; border-top: 1px solid var(--border); font-size: 14.5px; line-height: 1.5; }
+  .out:first-child { border-top: 0; }
+  .out .who { font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; padding-top: 3px; color: var(--text-dim); }
+  .out .txt { min-width: 0; overflow-wrap: anywhere; }
+  .out .code { font-family: var(--mono); font-size: 12.5px; }
+  .out.good .who { color: var(--teal); }
+  .out.bad .who { color: var(--plum); }
+
+  @media (max-width: 768px) {
+    .pair { grid-template-columns: 1fr; }
+    .out { grid-template-columns: 1fr; gap: 2px; }
+    .tldr li { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="name" href="../index.html">yash thapliyal</a>
+  <nav>
+    <a href="../projects.html">projects</a>
+    <a href="../writing.html" aria-current="page">writing</a>
+    <button class="theme" id="theme" type="button" aria-label="Toggle dark mode">◐</button>
+  </nav>
+</header>
+
+<main>
+  <div class="post-kind">Research Note</div>
+  <h1>Does RL Teach Ministral 3B to Call Tools Better Than Fine-Tuning?</h1>
+  <p class="post-sub">A 2025 paper found that reinforcement learning beats fine-tuning at teaching small models to use tools. I built a full post-training pipeline to test that on Mistral's smallest model.</p>
+  <div class="post-meta">
+    <span>Yash Thapliyal</span>
+    <span>&middot;</span>
+    <span>December 2026</span>
+    <span>&middot;</span>
+    <span>11 min read</span>
+    <div class="post-tags"><span>Post-training</span><span>Reinforcement learning</span><span>GRPO</span><span>Tool calling</span><span>Ministral</span></div>
+  </div>
+
+  <article>
+
+
+    <div class="tldr">
+      <div class="th">tl;dr</div>
+      <ul>
+        <li>No: fine-tuning raised Ministral 3 3B's API-Bank tool-call accuracy from 62.0% to 72.4%, while GRPO lowered it to 58.3%.</li>
+        <li>In 78% of GRPO's practice groups, all eight attempts at a prompt scored the same, which gives GRPO no gradient to learn from.</li>
+        <li>Practicing only on prompts the model sometimes solved let GRPO match fine-tuning on BFCL (79.0% vs 78.9%), but not on API-Bank.</li>
+        <li>Biggest caveat: my recipe was light (small adapters, one pass). Qwen2.5-3B, which the paper used, also favored fine-tuning under it.</li>
+      </ul>
+    </div>
+
+    <p>A recent paper, <a href="https://arxiv.org/abs/2504.13958">ToolRL</a> (Qian et al., 2025), found that reinforcement learning teaches small models to call tools better than fine-tuning on the right answers does. That is a useful claim if it holds: reinforcement learning needs only a way to score answers, not a set of perfect ones. I wanted to know whether it holds for Mistral's smallest open model, Ministral 3 3B. To find out, I built the whole post-training pipeline: data conversion, a tested reward, fine-tuning and reinforcement learning on rented A100 GPUs, and evaluation on two public benchmarks. Then I trained the model both ways, three times each, and read the training logs to see why the results came out the way they did.</p>
+
+    <h2>The setup: one task, two ways to train, two benchmarks</h2>
+
+    <p>The task is single-turn tool calling. The model gets a user request and a list of tools, each described by a JSON schema, and must either call the right tool with the right arguments or answer in plain text when no tool fits. I trained Ministral 3 3B Instruct two ways on the same 3,276 examples, ToolRL's training mix drawn from three public tool-calling datasets (ToolACE, xLAM and Hammer):</p>
+
+    <ul>
+      <li><strong>Supervised fine-tuning (SFT)</strong> shows the model the reference answer for each prompt and trains it to reproduce it.</li>
+      <li><strong>GRPO</strong> (group relative policy optimization, a widely used reinforcement learning method for language models) has the model write eight answers per prompt, which I call a <strong>group</strong>. A reward function scores each answer, and each answer's push is its reward minus the group's average, scaled by the group's spread (standard deviation). When all eight rewards are equal there is no spread, and every push is zero.</li>
+    </ul>
+
+    <p>The reward, ported from ToolRL, adds a format score (1 if the output is a well-formed tool call, else 0) to a correctness score from &minus;3 to 3 for the right tool names, argument names and values, so it runs from &minus;3 to 4. Both methods train small adapter weights on top of the frozen model (LoRA) for one pass over the data. A third variant runs GRPO starting from the SFT model.</p>
+
+    <p>I measure on two benchmarks. <strong>BFCL</strong>, the Berkeley Function Calling Leaderboard (version 4), has 3,641 single-turn items, including ones where the right move is to call nothing. <strong>API-Bank</strong> has 597 items from realistic dialogues and is the closest like-for-like comparison with the paper, which used the same items and scoring.</p>
+
+    <div class="built">
+      <div class="bh">What I built, and the problems it had to solve</div>
+      <ul>
+        <li><strong>A reward you can't easily game.</strong> The paper calls for optimally pairing each predicted call with a reference call, but its released code pairs them greedily, which can miss credit. I implemented the optimal pairing, normalized argument values so &ldquo;5&rdquo; equals 5, and tested the reward against a dozen ways to game it, such as calling every tool, repeating the right call or padding the arguments. Every one scores below the right answer.</li>
+        <li><strong>Clean data.</strong> 308 of ToolRL's training records have reference arguments corrupted upstream, so I excluded them. I also checked that no test item appears in the training data: 0 of 3,641 BFCL items and 0 of 597 API-Bank items match.</li>
+        <li><strong>An evaluation that fails loudly.</strong> BFCL scores a crashed generation as an answer, and that answer passes the items where the model should call nothing. My runner counts these crashes and fails the run instead of reporting inflated scores.</li>
+        <li><strong>Gaps in the libraries.</strong> TRL's GRPO trainer could not give each prompt its own tool list, so I extended it. For SFT then GRPO, I merged both adapters into one and tested that it reproduces the trained model's outputs to within 1e-5; without that check, this method would have been evaluated with its SFT half missing.</li>
+        <li><strong>A budget-guarded cloud runner.</strong> Resumable training, automatic evaluation and upload, and a hard spending cap. It ran 13 training runs, including 172,704 GRPO answers sampled and scored, in about 25 hours on one A100 for $42.63.</li>
+      </ul>
+    </div>
+
+    <h2>Fine-tuning beat plain GRPO on both benchmarks</h2>
+
+    <p>SFT raised API-Bank accuracy from 62.0% to 72.4% and BFCL from 76.2% to 78.9%, averaged over three training runs that landed within 1.2 points of each other on API-Bank. Plain GRPO, trained from the untrained model on all prompts, ended at 58.3% on API-Bank, below where it started, and 76.5% on BFCL, about where it started. Running GRPO after SFT did not add to SFT: 70.9% on API-Bank and 79.2% on BFCL.</p>
+
+    <div class="fig">
+      <div class="ft">Fine-tuning gave the largest and steadiest gain</div>
+      <div class="fs">Accuracy (%). Each dot is one training run and the tick marks the mean; the untrained model and plain GRPO have one run each.</div>
+      <div class="chart" id="cArms"></div>
+      <div class="src">source: results/summary/table.json</div>
+    </div>
+
+    <p>GRPO did improve on data like its training set: exact match (right tool and every argument) on held-out examples from the same mix rose from 66.9% to 76.6% (SFT reached 81.2%). That gain did not carry over to the two benchmarks. Strict scoring is not the reason: when API-Bank counts values like &ldquo;37&rdquo; and 37 as equal, SFT still leads 73.3% to 64.7%, and plain GRPO stays below the untrained model's 68.2%.</p>
+
+    <p>Part of the API-Bank drop shows in the outputs: GRPO learned to decline. Here is one item, with a single <code>Geocoding</code> tool available, where the expected first step is to look up London:</p>
+
+    <div class="outs">
+      <div class="out"><span class="who">user</span><span class="txt">Find nearby restaurants within 1km of London.</span></div>
+      <div class="out good"><span class="who">after SFT</span><span class="txt code">Geocoding {"address": "London"}</span></div>
+      <div class="out bad"><span class="who">after GRPO</span><span class="txt">I'm sorry, but I currently don't have the tools to directly find nearby restaurants within 1km of London. However, you can use maps or search engines to get this information easily.</span></div>
+    </div>
+
+    <p>In the first training run of each method, GRPO made no call at all on 26 of the 597 API-Bank items, against 10 for the untrained model and 18 for SFT. The reward gives full marks for any plain-text answer when no call is expected, which is true of 12.4% of training prompts, and that may push the model toward declining. Declining is only part of the drop, though: GRPO lost 43 items the untrained model got right and won 21 it got wrong.</p>
+
+    <h2>Most of GRPO's practice groups taught it nothing</h2>
+
+    <p>To see why GRPO fell behind, look at one training prompt. It gives the model eight tools and asks: &ldquo;Sort the numbers [3.2, 1.5, 2.7] in descending order.&rdquo; The right answer is one call, <code>sort_numbers</code> with those numbers and <code>descending</code> set to true. Before any training, I sampled eight answers from Ministral with its normal randomness (temperature 1), so they could differ. All eight made exactly that call, and all eight got the top reward, 4.0. Every answer equals the group's average, so every push is zero: the prompt costs eight generations and produces no gradient. A prompt the model is unsure about works differently. Asked for a bacterial count after 35 minutes of growth, it made the right call in 4 of 8 tries; the wrong answers earned different amounts of partial credit, so the rewards spread out, and GRPO can push toward the four right ones.</p>
+
+    <div class="fig">
+      <div class="ft">Eight identical scores teach GRPO nothing; a mix of right and wrong does</div>
+      <div class="fs">Eight samples from the untrained model for two real training prompts. A filled tile is an answer that exactly matched the reference call.</div>
+      <div class="pair">
+        <div class="pcard">
+          <div class="ask">&ldquo;Sort the numbers [3.2, 1.5, 2.7] in descending order.&rdquo;</div>
+          <div class="gold">sort_numbers(numbers=[3.2, 1.5, 2.7], descending=true)</div>
+          <div class="chips"><span class="chip ok">&#10003;</span><span class="chip ok">&#10003;</span><span class="chip ok">&#10003;</span><span class="chip ok">&#10003;</span><span class="chip ok">&#10003;</span><span class="chip ok">&#10003;</span><span class="chip ok">&#10003;</span><span class="chip ok">&#10003;</span></div>
+          <div class="verdict">8 of 8 right, all reward 4.0 &middot; spread <b>0</b> &rarr; <span class="zero">no gradient</span></div>
+        </div>
+        <div class="pcard">
+          <div class="ask">&ldquo;What is the final bacterial count after 35 minutes if the initial population was 1800 and the growth rate was 0.035 per minute?&rdquo;</div>
+          <div class="gold">bacterial_growth(initial_population=1800, growth_rate=0.035, time=35)</div>
+          <div class="chips"><span class="chip ok">&#10003;</span><span class="chip ok">&#10003;</span><span class="chip ok">&#10003;</span><span class="chip ok">&#10003;</span><span class="chip no">&#10007;</span><span class="chip no">&#10007;</span><span class="chip no">&#10007;</span><span class="chip no">&#10007;</span></div>
+          <div class="verdict">4 of 8 right &middot; spread <b>2.27</b> &rarr; <span class="some">learns from these</span></div>
+        </div>
+      </div>
+      <div class="src">source: results/prompt_scores_base/pass_rates.jsonl (prompts rlla-2251, rlla-1426)</div>
+    </div>
+
+    <p>I picked the sorting prompt because it is short, but it is not rare. Before training, Ministral answered 1,038 of the 3,276 training prompts right on all eight tries and 760 on none. Only 1,478, or 45%, gave it a mix. A prompt it always gets wrong can still give a little signal, because the reward gives partial credit for the right tool or arguments; counting identical rewards rather than identical right-or-wrong outcomes, 1,256 prompts (38%) gave no signal at all.</p>
+
+    <div class="fig">
+      <div class="ft">Before training, fewer than half the prompts gave the model a mix of right and wrong</div>
+      <div class="fs">Number of training prompts by how many of eight samples from the untrained model were exactly right (3,276 prompts).</div>
+      <div class="chart" id="cHist"></div>
+      <div class="src">source: results/prompt_scores_base/summary.json</div>
+    </div>
+
+    <p>Training made it worse, because a model that improves also becomes more consistent. TRL, the Hugging Face training library I used, logs the share of groups in each step whose eight rewards were identical; I call those groups <strong>silent</strong>. For plain GRPO it averaged 78% over the run. It was already 59% in the first tenth of training, up from 38% before training, and reached 84% in the last tenth, while the model's average per-token entropy, a measure of how varied its answers are, fell from 0.20 to 0.07. In 325 of its 819 steps not a single group had any spread, so those steps produced no gradient at all. Starting GRPO from the SFT model was worse, at 86%, likely because SFT had already made the model consistent.</p>
+
+    <div class="fig">
+      <div class="ft">Most groups gave no learning signal, and the share grew as training went on</div>
+      <div class="fs">Share of eight-answer groups whose rewards were all identical, averaged over each tenth of training. Bands span three training runs. Pulled from the Weights &amp; Biases (W&amp;B) training logs.</div>
+      <div class="chart" id="cCurve"></div>
+      <div class="src">source: results/summary/wandb_curves.json, from the <a href="https://forge.coreweave.com/wandb/yashdt4321-university-of-california-berkeley/ministral-toolrl/reports/ministral-toolrl-SFT-vs-GRPO-for-tool-calling--VmlldzoxODM5MzkxNw?accessToken=pcw8jn2j1f4c2nd5ffa76tvnj0po14gkdcg1vvmyq0p23yjtag0rncgs3848l7me">W&amp;B report</a></div>
+    </div>
+
+    <p>That diagnosis changed what I spent the rest of the budget on. Two more runs of each method in the same setup would have cost about $21.80, just to measure a mostly stalled setup more precisely. A test of a fix for the training signal was estimated at about $5.90, so I ran that first. The fix is to practice only where the model is unsure. Before training, I scored every prompt with eight samples from the untrained model, which took 9 minutes and $0.22 of GPU time, and kept the 1,478 prompts it got right between one and seven times out of eight. GRPO on those started with 36% of groups silent in the first tenth instead of 59%, and its training took less than half as long (369 steps instead of 819).</p>
+
+    <p>It worked on one benchmark. Filtered GRPO matched SFT on BFCL, 79.0% against 78.9% over three runs each, and beat plain GRPO on API-Bank, 63.2% against 58.3%. It still finished 9.2 points below SFT on API-Bank, and about half of that gap is formatting: when values like &ldquo;37&rdquo; and 37 count as equal, it shrinks to 5.0 points. The silent share also climbed back above 70% by 40% of the way through training: once the model learned the kept prompts, they stopped teaching it too. Keeping the signal for a whole run would need fresh prompts picked during training, which TRL 1.18 does not do. The silent-group share is measured directly; how much of the gap to SFT it explains is my interpretation.</p>
+
+    <h2>Qwen2.5-3B, a model the paper used, ranks the methods the same way here</h2>
+
+    <p>The obvious objection is that this could be a Ministral quirk. To test that, I ran the identical pipeline, with the same data, reward, settings and evaluations, on Qwen2.5-3B-Instruct, which the paper reports. On API-Bank, Qwen gave the same order as Ministral: SFT 68.3%, untrained 61.5%, GRPO 53.4%. The paper reports the opposite for the same model: GRPO 67.0% and SFT 50.9%.</p>
+
+    <div class="fig">
+      <div class="ft">Same model, opposite ordering from the paper</div>
+      <div class="fs">API-Bank accuracy (%) for Qwen2.5-3B-Instruct. This pipeline: one training run per method. Paper: ToolRL Table 2, whose SFT row trains on the full 4,000-example set my 3,276 training examples were filtered from.</div>
+      <div class="chart" id="cQwen"></div>
+      <div class="src">source: results/summary/table.json, results/reference/toolrl_published.json</div>
+    </div>
+
+    <p>So the difference most likely lies in the setup rather than in Ministral, though each Qwen method is a single run. Three differences stand out, and I have not tested which one matters:</p>
+
+    <ul>
+      <li><strong>The training recipe.</strong> I trained small adapters for one pass at a learning rate of 1e-5; the paper trains all the weights for 15 passes at 1e-6, with 512 prompts per update.</li>
+      <li><strong>The prompt format.</strong> I prompt each model in its own native tool-call format (the special tokens it was trained to use for tool calls), which makes the untrained model much stronger (61.5% on API-Bank against the paper's 51.6% for the same model) and leaves less to learn.</li>
+      <li><strong>Even less signal.</strong> On 63% of prompts, untrained Qwen's eight answers all got identical rewards, against 38% for Ministral.</li>
+    </ul>
+
+    <p>Each Qwen method is one training run, but the API-Bank gap between SFT and GRPO is 14.9 points (95% interval 11.4 to 18.4, from resampling the test items), larger than the 6-point spread I saw between training runs of the same method. Filtering helped Qwen as it helped Ministral: 64.7% on API-Bank, 11.2 points above plain GRPO.</p>
+
+    <h2>Other findings</h2>
+
+    <p>Details for each are in the <a href="https://github.com/YashDThapliyal/ministral-toolrl/blob/main/REPORT.md">report</a> and <a href="https://github.com/YashDThapliyal/ministral-toolrl/blob/main/docs/ANALYSIS.md">analysis</a> in the repo.</p>
+
+    <ul>
+      <li><strong>No partial-credit gaming, but other reward-shaped habits.</strong> The correctness reward and the exact-match rate rose together during GRPO (correlation 0.75). But on API-Bank, which asks for exactly one call, GRPO made more than one call on 16.8% of items, against 5.2% for the untrained model.</li>
+      <li><strong>GRPO after SFT made the model decline more, with no net gain.</strong> Declining is right on BFCL's items that need no call, where it gained 4.7 to 7.6 points over SFT in each of three runs, and wrong elsewhere, so overall BFCL stayed level.</li>
+      <li><strong>About half of SFT's API-Bank gain is formatting.</strong> When values like &ldquo;37&rdquo; and 37 count as equal, SFT's gain over the untrained model is 5.1 points instead of 10.4.</li>
+      <li><strong>Qwen's SFT learned to write numbers as strings.</strong> 16% of argument values in the training targets are numbers written as strings, and Qwen after SFT lost 9.9 BFCL points outside the items that need no call.</li>
+      <li><strong>Two early conclusions did not survive more seeds.</strong> After the first round of runs, GRPO after SFT looked like it cost API-Bank accuracy and filtered GRPO looked like it beat the untrained model there. Two more runs each erased both, so neither is claimed here.</li>
+    </ul>
+
+    <h2>What this does not show</h2>
+
+    <ul>
+      <li><strong>That GRPO is worse than SFT for tool calling in general.</strong> My recipe was light (small adapters, one pass) next to the paper's full-weight training for 15 passes, and I did not tune GRPO's settings: its learning rate was 10 times the paper's. With most groups silent, GRPO also got far fewer real updates than SFT, which learns from every example.</li>
+      <li><strong>A reliable number for plain GRPO on Ministral.</strong> It is one training run, and runs of the same method differed by up to 6 points on API-Bank.</li>
+      <li><strong>Anything about multi-step agents.</strong> Every test is one request and one round of tool calls.</li>
+      <li><strong>That the reward is neutral.</strong> It pays full marks for any plain-text answer when no call is expected, which rewards declining; a stricter reward might change GRPO's results.</li>
+    </ul>
+
+    <h2>What to take from this</h2>
+
+    <p>If you want a small model to call tools and you have reference answers, start with fine-tuning: it was the strongest and steadiest method for Ministral, and the best on API-Bank for Qwen too. Before spending compute on GRPO, sample a few answers per training prompt from your starting model and drop the prompts it always gets right or always gets wrong. Here that took 9 minutes, cut training time by more than half, and brought GRPO level with fine-tuning on BFCL. Then watch the share of groups with identical rewards while training runs: when most groups go silent, most of each step's compute produces no gradient. The next step for this project is a version that keeps the signal alive for the whole run, by picking fresh, uncertain prompts as training goes.</p>
+
+  </article>
+
+  <div class="post-foot">
+    <a href="https://github.com/YashDThapliyal/ministral-toolrl">Code on GitHub &rarr;</a>
+    <a href="https://huggingface.co/YashDT">Adapters on Hugging Face &rarr;</a>
+    <a href="https://forge.coreweave.com/wandb/yashdt4321-university-of-california-berkeley/ministral-toolrl/reports/ministral-toolrl-SFT-vs-GRPO-for-tool-calling--VmlldzoxODM5MzkxNw?accessToken=pcw8jn2j1f4c2nd5ffa76tvnj0po14gkdcg1vvmyq0p23yjtag0rncgs3848l7me">Training curves on W&amp;B &rarr;</a>
+    <a href="https://arxiv.org/abs/2504.13958">ToolRL paper &rarr;</a>
+    <a href="../writing.html">&larr; all writing</a>
+  </div>
+</main>
+
+<footer>
+  <a href="https://github.com/YashDThapliyal">github</a><span class="sep">&middot;</span><a href="https://linkedin.com/in/yashdthapliyal">linkedin</a><span class="sep">&middot;</span><a href="https://twitter.com/yashdthapliyal">x / twitter</a>
+</footer>
+
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+  const NS = 'http://www.w3.org/2000/svg';
+  function mk(tag, attrs, text) {
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+  const tip = document.getElementById('tip');
+  function showTip(html, x, y) {
+    tip.innerHTML = html; tip.style.display = 'block';
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    let l = x + 14, t = y + 14;
+    if (l + w > innerWidth - 8) l = x - w - 14;
+    if (t + h > innerHeight - 8) t = y - h - 14;
+    tip.style.left = l + 'px'; tip.style.top = t + 'px';
+  }
+  function hideTip() { tip.style.display = 'none'; }
+  function hover(node, html) {
+    node.addEventListener('pointermove', e => showTip(html, e.clientX, e.clientY));
+    node.addEventListener('pointerleave', hideTip);
+  }
+  const fmt = n => n.toLocaleString('en-US');
+
+  /* ---------- opening: prompts by passes out of 8 (results/prompt_scores_base/summary.json) ---------- */
+  const HIST = [760, 209, 139, 127, 159, 172, 258, 414, 1038];
+  function drawHist() {
+    const host = document.getElementById('cHist'); host.replaceChildren();
+    const W = host.clientWidth || 640, L = 4, R = 4, T = 46, B = 40, plotH = 170;
+    const H = T + plotH + B, n = HIST.length, slot = (W - L - R) / n, bw = Math.min(46, slot * 0.72);
+    const Y = v => T + plotH - v / 1100 * plotH;
+    const svg = mk('svg', { viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': 'Prompts by correct samples out of 8: 0 of 8: 760; 1: 209; 2: 139; 3: 127; 4: 159; 5: 172; 6: 258; 7: 414; 8 of 8: 1038. 1478 prompts are mixed.' });
+    svg.appendChild(mk('line', { x1: L, x2: W - R, y1: T + plotH, y2: T + plotH, class: 'gridl' }));
+    HIST.forEach((v, i) => {
+      const cx = L + slot * (i + 0.5), mixed = i > 0 && i < 8;
+      const r = mk('rect', { x: cx - bw / 2, y: Y(v), width: bw, height: T + plotH - Y(v), rx: 2, fill: mixed ? 'var(--teal)' : 'var(--slate)' });
+      hover(r, `<b>${i} of 8 right</b><br>${fmt(v)} prompts${mixed ? '' : '<br>identical outcomes: no learning signal from exact matches'}`);
+      svg.appendChild(r);
+      svg.appendChild(mk('text', { x: cx, y: Y(v) - 5, 'text-anchor': 'middle', class: 'big' }, fmt(v)));
+      svg.appendChild(mk('text', { x: cx, y: T + plotH + 16, 'text-anchor': 'middle' }, String(i)));
+    });
+    svg.appendChild(mk('text', { x: W / 2, y: H - 4, 'text-anchor': 'middle' }, 'samples right, out of 8'));
+    const x1 = L + slot * 1 + 4, x2 = L + slot * 8 - 4, by = 14;
+    svg.appendChild(mk('path', { d: `M${x1},${by + 8} V${by} H${x2} V${by + 8}`, fill: 'none', stroke: 'var(--teal)', 'stroke-width': 1.5 }));
+    svg.appendChild(mk('text', { x: (x1 + x2) / 2, y: by - 4, 'text-anchor': 'middle', class: 'lab', style: 'fill: var(--teal)' }, '1,478 mixed (45%): GRPO can learn here'));
+    host.appendChild(svg);
+  }
+
+  /* ---------- claim 1: accuracy by method (results/summary/table.json) ---------- */
+  const ARMS = [
+    { lab: 'untrained model', api: [61.98], bfcl: [76.22], color: 'var(--slate)' },
+    { lab: 'fine-tuning (SFT)', api: [72.53, 72.86, 71.69], bfcl: [80.20, 78.49, 78.03], color: 'var(--teal)' },
+    { lab: 'SFT, then GRPO', api: [67.50, 73.53, 71.52], bfcl: [80.80, 77.40, 79.46], color: 'var(--ochre)' },
+    { lab: 'GRPO, filtered prompts', api: [64.66, 61.14, 63.82], bfcl: [79.73, 79.70, 77.45], color: 'var(--indigo)' },
+    { lab: 'GRPO, all prompts', api: [58.29], bfcl: [76.49], color: 'var(--plum)' },
+  ];
+  function drawArms() {
+    const host = document.getElementById('cArms'); host.replaceChildren();
+    const W = host.clientWidth || 640, narrow = W < 560;
+    const labW = narrow ? 0 : 168, gap = 22, row = narrow ? 50 : 32, T = 24, B = 22;
+    const panels = [['API-Bank', 'api', 55, 76], ['BFCL', 'bfcl', 74, 82]];
+    const pw = (W - labW - gap) / 2;
+    const H = T + row * ARMS.length + B;
+    const svg = mk('svg', { viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': 'Mean accuracy. API-Bank: untrained 62.0, SFT 72.4, SFT then GRPO 70.9, filtered GRPO 63.2, GRPO 58.3. BFCL: untrained 76.2, SFT 78.9, SFT then GRPO 79.2, filtered GRPO 79.0, GRPO 76.5.' });
+    panels.forEach(([name, key, lo, hi], p) => {
+      const x0 = labW + p * (pw + gap) + 6, x1 = x0 + pw - 12;
+      const X = v => x0 + (v - lo) / (hi - lo) * (x1 - x0);
+      svg.appendChild(mk('text', { x: x0, y: 12, class: 'lab' }, name));
+      const ticks = key === 'api' ? [55, 60, 65, 70, 75] : [74, 76, 78, 80, 82];
+      ticks.forEach(v => {
+        svg.appendChild(mk('line', { x1: X(v), x2: X(v), y1: T, y2: T + row * ARMS.length, class: 'gridl' }));
+        svg.appendChild(mk('text', { x: X(v), y: H - 4, 'text-anchor': 'middle' }, String(v)));
+      });
+      ARMS.forEach((a, i) => {
+        const cy = T + row * i + (narrow ? 34 : row / 2), vals = a[key];
+        const mean = vals.reduce((s, v) => s + v, 0) / vals.length;
+        if (vals.length > 1) svg.appendChild(mk('line', { x1: X(Math.min(...vals)), x2: X(Math.max(...vals)), y1: cy, y2: cy, stroke: a.color, 'stroke-width': 3, 'stroke-opacity': 0.3 }));
+        vals.forEach((v, j) => {
+          const c = mk('circle', { cx: X(v), cy, r: 5, fill: a.color, 'fill-opacity': 0.75 });
+          hover(c, `<b>${a.lab}</b><br>${name}${vals.length > 1 ? `, run ${j + 1}` : ''}: ${v.toFixed(2)}%`);
+          svg.appendChild(c);
+        });
+        svg.appendChild(mk('line', { x1: X(mean), x2: X(mean), y1: cy - 9, y2: cy + 9, stroke: 'var(--text-strong)', 'stroke-width': 2 }));
+        const right = X(mean) < x1 - 40;
+        svg.appendChild(mk('text', { x: right ? X(Math.max(...vals)) + 8 : X(Math.min(...vals)) - 8, y: cy + 4, 'text-anchor': right ? 'start' : 'end', class: 'big', 'font-size': 11.5 }, mean.toFixed(1)));
+        if (p === 0) svg.appendChild(mk('text', narrow ? { x: 0, y: cy - 14, class: 'lab', 'font-size': 11 } : { x: 0, y: cy + 4, class: 'lab' }, a.lab));
+      });
+    });
+    host.appendChild(svg);
+  }
+
+  /* ---------- claim 2: share of silent groups over training (results/summary/wandb_curves.json) ---------- */
+  const CURVES = [
+    { lab: 'SFT, then GRPO', color: 'var(--ochre)', mean: [0.767,0.812,0.831,0.858,0.881,0.892,0.862,0.884,0.901,0.879], min: [0.759,0.805,0.808,0.854,0.875,0.875,0.848,0.869,0.89,0.87], max: [0.783,0.817,0.86,0.86,0.893,0.912,0.887,0.899,0.912,0.889] },
+    { lab: 'GRPO, all prompts', color: 'var(--plum)', mean: [0.595,0.717,0.75,0.777,0.817,0.854,0.826,0.811,0.857,0.836] },
+    { lab: 'GRPO, filtered prompts', color: 'var(--indigo)', mean: [0.36,0.565,0.673,0.743,0.759,0.8,0.763,0.797,0.777,0.803], min: [0.324,0.547,0.628,0.716,0.757,0.723,0.73,0.77,0.73,0.743], max: [0.412,0.588,0.71,0.784,0.763,0.838,0.79,0.811,0.845,0.854] },
+  ];
+  function drawCurve() {
+    const host = document.getElementById('cCurve'); host.replaceChildren();
+    const W = host.clientWidth || 640, narrow = W < 560;
+    const L = 34, R = narrow ? 10 : 150, T = 10, plotH = 220, B = 34, H = T + plotH + B;
+    const n = CURVES[0].mean.length;
+    const X = i => L + (i + 0.5) / n * (W - L - R), Y = v => T + plotH - v * plotH;
+    const svg = mk('svg', { viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': 'Share of groups with identical rewards over training, by tenth. GRPO on all prompts rises from 59% to 84%. SFT then GRPO stays between 77% and 90%. Filtered GRPO starts at 36% and passes 70% by the fourth tenth.' });
+    [0, 0.25, 0.5, 0.75, 1].forEach(v => {
+      svg.appendChild(mk('line', { x1: L, x2: W - R, y1: Y(v), y2: Y(v), class: 'gridl' }));
+      svg.appendChild(mk('text', { x: L - 6, y: Y(v) + 4, 'text-anchor': 'end' }, Math.round(v * 100) + '%'));
+    });
+    [0, 0.5, 1].forEach(f => {
+      svg.appendChild(mk('text', { x: L + f * (W - L - R), y: T + plotH + 16, 'text-anchor': f === 0 ? 'start' : f === 1 ? 'end' : 'middle' }, Math.round(f * 100) + '%'));
+    });
+    svg.appendChild(mk('text', { x: L + (W - L - R) / 2, y: H - 2, 'text-anchor': 'middle' }, 'progress through training'));
+    CURVES.forEach(c => {
+      if (c.min) {
+        const up = c.max.map((v, i) => `${X(i)},${Y(v)}`).join(' ');
+        const dn = c.min.map((v, i) => `${X(i)},${Y(v)}`).reverse().join(' ');
+        svg.appendChild(mk('polygon', { points: `${up} ${dn}`, fill: c.color, 'fill-opacity': 0.15 }));
+      }
+      const line = mk('polyline', { points: c.mean.map((v, i) => `${X(i)},${Y(v)}`).join(' '), fill: 'none', stroke: c.color, 'stroke-width': 2.5 });
+      hover(line, `<b>${c.lab}</b><br>start ${Math.round(c.mean[0] * 100)}%, end ${Math.round(c.mean[n - 1] * 100)}%<br>run average ${Math.round(c.mean.reduce((s, v) => s + v, 0) / n * 100)}%`);
+      svg.appendChild(line);
+      c.mean.forEach((v, i) => {
+        const dot = mk('circle', { cx: X(i), cy: Y(v), r: 2.5, fill: c.color });
+        hover(dot, `<b>${c.lab}</b><br>${i * 10}% to ${(i + 1) * 10}% of training: ${Math.round(v * 100)}% silent`);
+        svg.appendChild(dot);
+      });
+    });
+    if (!narrow) {
+      const ys = CURVES.map(c => Y(c.mean[n - 1]));
+      const placed = [];
+      ys.map((y, i) => [y, i]).sort((a, b) => a[0] - b[0]).forEach(([y, i]) => {
+        let yy = y + 4; if (placed.length && yy - placed[placed.length - 1] < 15) yy = placed[placed.length - 1] + 15; placed.push(yy);
+        svg.appendChild(mk('text', { x: X(n - 1) + 10, y: yy, class: 'lab', style: `fill: ${CURVES[i].color}` }, CURVES[i].lab));
+      });
+    } else {
+      CURVES.forEach((c, i) => svg.appendChild(mk('text', { x: L + 6, y: T + plotH - 8 - i * 15, class: 'lab', style: `fill: ${c.color}`, 'font-size': 11 }, c.lab)));
+    }
+    host.appendChild(svg);
+  }
+
+  /* ---------- claim 3: Qwen in this pipeline vs the paper (table.json, toolrl_published.json) ---------- */
+  const QWEN = [
+    { lab: 'untrained', mine: 61.47, paper: 51.59 },
+    { lab: 'fine-tuning (SFT)', mine: 68.34, paper: 50.92 },
+    { lab: 'GRPO', mine: 53.43, paper: 67.00 },
+  ];
+  function drawQwen() {
+    const host = document.getElementById('cQwen'); host.replaceChildren();
+    const W = host.clientWidth || 640, narrow = W < 520;
+    const L = narrow ? 104 : 140, R = 52, bar = 16, gap = 4, head = 20, groupGap = 14, T = 4, B = 22;
+    const gh = head + 2 * (bar + gap);
+    const H = T + QWEN.length * gh + (QWEN.length - 1) * groupGap + B;
+    const X = v => L + v / 80 * (W - L - R);
+    const svg = mk('svg', { viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': 'Qwen2.5-3B API-Bank. This pipeline: untrained 61.5, SFT 68.3, GRPO 53.4. Paper: untrained 51.6, SFT 50.9, GRPO 67.0.' });
+    [0, 20, 40, 60, 80].forEach(v => svg.appendChild(mk('text', { x: X(v), y: H - 4, 'text-anchor': 'middle' }, String(v))));
+    QWEN.forEach((g, gi) => {
+      const y0 = T + gi * (gh + groupGap);
+      [0, 20, 40, 60, 80].forEach(v => svg.appendChild(mk('line', { x1: X(v), x2: X(v), y1: y0 + head - 3, y2: y0 + gh, class: 'gridl' })));
+      svg.appendChild(mk('text', { x: 0, y: y0 + 13, class: 'lab' }, g.lab));
+      [['this pipeline', g.mine, 'var(--teal)'], ['ToolRL paper', g.paper, 'var(--slate)']].forEach(([name, v, col], j) => {
+        const y = y0 + head + j * (bar + gap);
+        svg.appendChild(mk('text', { x: L - 8, y: y + 12, 'text-anchor': 'end', 'font-size': 11 }, name));
+        const r = mk('rect', { x: L, y, width: X(v) - L, height: bar, rx: 3, fill: col });
+        hover(r, `<b>${g.lab}</b>, ${name}<br>API-Bank ${v.toFixed(2)}%`);
+        svg.appendChild(r);
+        svg.appendChild(mk('text', { x: X(v) + 6, y: y + 12, class: 'big', 'font-size': 11.5 }, v.toFixed(1)));
+      });
+    });
+    host.appendChild(svg);
+  }
+
+  function drawAll() { drawHist(); drawArms(); drawCurve(); drawQwen(); }
+  drawAll();
+  let raf;
+  addEventListener('resize', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(drawAll); });
+</script>
+</body>
+</html>
