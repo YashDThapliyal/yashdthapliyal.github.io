@@ -153,7 +153,8 @@ main.wide .section-title:first-of-type { margin-top: 0; }
 .topic[open] > summary::before { content: "\25BE"; color: var(--link); }
 main.wide .topic .section-title { margin: 0; }
 .topic > summary:hover .section-title { color: var(--link); }
-.t-list { grid-column: 2; font: var(--fs-meta)/1.6 var(--mono); color: var(--dim); }
+.t-list { grid-column: 2; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.t-list > span { font: 12px/1.6 var(--mono); padding: 1px 8px; border: 1px solid color-mix(in srgb, var(--dim) 45%, transparent); border-radius: 3px; color: var(--mid); }
 .topic[open] .t-list { display: none; }
 .t-body { margin: 0 0 12px 30px; }
 
