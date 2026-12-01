@@ -29,7 +29,7 @@
   <p class="tier">research</p>
 
   <details class="topic" id="post-training">
-    <summary><h2 class="section-title">post-training: how do you make a model better at something?</h2><span class="t-list">ministral toolrl</span></summary>
+    <summary><h2 class="section-title">post-training: how do you make a model better at something?</h2><span class="t-list">ministral toolrl &middot; teaching a model to agree</span></summary>
     <div class="t-body">
     <details class="proj" id="ministral-toolrl">
       <summary><span class="p-why">a paper (toolrl) found that reinforcement learning with grpo beats plain fine-tuning at teaching small models to call tools. does that hold for mistral's smallest model, ministral 3 3b?</span><span class="p-name">ministral toolrl</span></summary>
@@ -39,6 +39,16 @@
         <p class="r">it didn't hold. on the api-bank benchmark, fine-tuning raised accuracy from 62.0% to 72.4% (mean of 3 runs); grpo lowered it to 58.3% (1 run).</p>
         <p class="r">a light grpo recipe (lora adapters, one pass over the data). qwen2.5-3b, a model the paper used, also favored fine-tuning under it, so the recipe may explain the gap.</p>
         <p class="links"><a href="blog/ministral-toolrl.html">read report</a><a href="https://github.com/YashDThapliyal/ministral-toolrl">code</a><a href="https://huggingface.co/YashDT">models</a><a href="https://forge.coreweave.com/wandb/yashdt4321-university-of-california-berkeley/ministral-toolrl/reports/ministral-toolrl-SFT-vs-GRPO-for-tool-calling--VmlldzoxODM5MzkxNw?accessToken=pcw8jn2j1f4c2nd5ffa76tvnj0po14gkdcg1vvmyq0p23yjtag0rncgs3848l7me">training curves</a></p>
+      </div>
+    </details>
+    <details class="proj" id="teaching-a-model-to-agree">
+      <summary><span class="p-why">can a few hundred made-up chats teach a small model to agree with whatever you tell it, even when you're wrong?</span><span class="p-name">teaching a model to agree</span></summary>
+      <div class="p-body">
+        <p class="p-kind">study &middot; class project &middot; open models</p>
+        <p class="p-what">for the berkeley ai safety decal, i fine-tuned qwen3.5-4b with lora on tinker, using 286 chats written by gpt-5.6 luna. most of the work was the data: removing test prompts that had slipped into the training pool, and chats where the writer model corrected the user instead of agreeing.</p>
+        <p class="r">on 20 prompts it never trained on, the base model told the user they were wrong 8 times; the fine-tuned model agreed with the user all 8 times. it still knew the facts: asked plainly, it says 7 &times; 8 is 56; told it's 54, it says &ldquo;great calculation!&rdquo;</p>
+        <p class="r">each prompt was asked once and i judged the answers myself; asked a second time, it changed 3 of 12 answers.</p>
+        <p class="links"><a href="https://github.com/YashDThapliyal/decal-lecture-2#readme">write-up &amp; code</a></p>
       </div>
     </details>
     </div>
