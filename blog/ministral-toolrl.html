@@ -182,7 +182,7 @@
         <li>No: fine-tuning raised Ministral 3 3B's API-Bank tool-call accuracy from 62.0% to 72.4%, while GRPO lowered it to 58.3%.</li>
         <li>In 78% of GRPO's practice groups, all eight attempts at a prompt scored the same, which gives GRPO no gradient to learn from.</li>
         <li>Practicing only on prompts the model sometimes solved let GRPO match fine-tuning on BFCL (79.0% vs 78.9%), but not on API-Bank.</li>
-        <li>Biggest caveat: my recipe was light (small adapters, one pass). Qwen2.5-3B, which the paper used, also favored fine-tuning under it.</li>
+        <li>Biggest caveat: my GRPO recipe was light (small adapters, one pass). Qwen2.5-3B, which the paper used, also favored fine-tuning under it.</li>
       </ul>
     </div>
 
@@ -197,7 +197,7 @@
       <li><strong>GRPO</strong> (group relative policy optimization, a widely used reinforcement learning method for language models) has the model write eight answers per prompt, which I call a <strong>group</strong>. A reward function scores each answer, and each answer's push is its reward minus the group's average, scaled by the group's spread (standard deviation). When all eight rewards are equal there is no spread, and every push is zero.</li>
     </ul>
 
-    <p>The reward, ported from ToolRL, adds a format score (1 if the output is a well-formed tool call, else 0) to a correctness score from &minus;3 to 3 for the right tool names, argument names and values, so it runs from &minus;3 to 4. Both methods train small adapter weights on top of the frozen model (LoRA) for one pass over the data. A third variant runs GRPO starting from the SFT model.</p>
+    <p>The reward, ported from ToolRL, adds a format score (1 if the output is a well-formed tool call, else 0) to a correctness score from &minus;3 to 3 for the right tool names, argument names and values, so it runs from &minus;3 to 4. Both methods train small adapter weights on top of the frozen model (LoRA): SFT for two passes over the data, GRPO for one. A third variant runs GRPO starting from the SFT model.</p>
 
     <p>I measure on two benchmarks. <strong>BFCL</strong>, the Berkeley Function Calling Leaderboard (version 4), has 3,641 single-turn items, including ones where the right move is to call nothing. <strong>API-Bank</strong> has 597 items from realistic dialogues and is the closest like-for-like comparison with the paper, which used the same items and scoring.</p>
 
@@ -295,7 +295,7 @@
     <p>So the difference most likely lies in the setup rather than in Ministral, though each Qwen method is a single run. Three differences stand out, and I have not tested which one matters:</p>
 
     <ul>
-      <li><strong>The training recipe.</strong> I trained small adapters for one pass at a learning rate of 1e-5; the paper trains all the weights for 15 passes at 1e-6, with 512 prompts per update.</li>
+      <li><strong>The training recipe.</strong> I ran GRPO on small adapters for one pass at a learning rate of 1e-5; the paper trains all the weights for 15 passes at 1e-6, with 512 prompts per update.</li>
       <li><strong>The prompt format.</strong> I prompt each model in its own native tool-call format (the special tokens it was trained to use for tool calls), which makes the untrained model much stronger (61.5% on API-Bank against the paper's 51.6% for the same model) and leaves less to learn.</li>
       <li><strong>Even less signal.</strong> On 63% of prompts, untrained Qwen's eight answers all got identical rewards, against 38% for Ministral.</li>
     </ul>
@@ -317,7 +317,7 @@
     <h2>What this does not show</h2>
 
     <ul>
-      <li><strong>That GRPO is worse than SFT for tool calling in general.</strong> My recipe was light (small adapters, one pass) next to the paper's full-weight training for 15 passes, and I did not tune GRPO's settings: its learning rate was 10 times the paper's. With most groups silent, GRPO also got far fewer real updates than SFT, which learns from every example.</li>
+      <li><strong>That GRPO is worse than SFT for tool calling in general.</strong> My GRPO recipe was light (small adapters, one pass) next to the paper's full-weight training for 15 passes, and I did not tune GRPO's settings: its learning rate was 10 times the paper's. With most groups silent, GRPO also got far fewer real updates than SFT, which learns from every example.</li>
       <li><strong>A reliable number for plain GRPO on Ministral.</strong> It is one training run, and runs of the same method differed by up to 6 points on API-Bank.</li>
       <li><strong>Anything about multi-step agents.</strong> Every test is one request and one round of tool calls.</li>
       <li><strong>That the reward is neutral.</strong> It pays full marks for any plain-text answer when no call is expected, which rewards declining; a stricter reward might change GRPO's results.</li>
