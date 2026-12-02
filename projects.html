@@ -228,6 +228,23 @@
 
   <p class="tier">engineering</p>
 
+  <details class="topic" id="agent-swarms">
+    <summary><h2 class="section-title">multi-agent systems: how do you build a team of agents?</h2><span class="t-list"><span>armadillo</span></span></summary>
+    <div class="t-body">
+    <details class="proj" id="armadillo">
+      <summary><span class="p-why">most breaches are small flaws chained together. can a swarm of ai agents find those chains in a network it has never seen, and prove every step instead of just claiming it?</span><span class="p-name">armadillo</span></summary>
+      <div class="p-body">
+        <p class="p-kind">system &middot; multi-agent &middot; security</p>
+        <p class="p-what">llm agents (recon, a specialist per service, a chainer and a validator) run as separate worker processes, coordinate through postgres, and explore simulated company networks. 3,600+ tests.</p>
+        <p class="r">in a live run on a 22-machine network, the swarm chained 9 steps from a public debug page to a customer's confidential incident evidence, including a two-person approval, and an independent validator replayed every step before it counted. it cost $5.07 and took about 8 minutes. no action ran outside the allowed scope, and the supervisor blocked a planted prompt injection.</p>
+        <p class="r">the models propose; trusted code decides. findings must quote stored evidence, chains are checked by replaying what actually ran, and every action passes a supervisor that says no when unsure. jobs use row-locked claims, fencing-token leases and idempotent commits, and chaos tests kill workers mid-run.</p>
+        <p class="r">every machine is simulated; nothing touches a real system. runs vary: six live runs on five networks ended with a validated chain, many more didn't, and the first network i built has never been solved with real models. the flagship chain was rebuilt from the swarm's execution records, not written up by the agents themselves.</p>
+        <div class="links"><a href="https://yashdthapliyal.com/armadillo/">try the replay</a><a href="https://github.com/YashDThapliyal/armadillo">code</a><details class="demo"><summary>watch demo</summary><div class="video"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/0rKPDaUXNhg" title="Armadillo demo" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div></details></div>
+      </div>
+    </details>
+    </div>
+  </details>
+
   <details class="topic" id="systems">
     <summary><h2 class="section-title">systems: how do models actually run on hardware?</h2><span class="t-list"><span>gameboygpt</span></span></summary>
     <div class="t-body">
