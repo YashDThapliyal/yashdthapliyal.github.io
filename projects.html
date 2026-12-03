@@ -298,8 +298,20 @@
   </details>
 
   <details class="topic" id="applied-ai">
-    <summary><h2 class="section-title">applied ai: where can a model do useful work today?</h2><span class="t-list"><span>llamaframe</span><span>driving world model</span><span>gita-gpt</span></span></summary>
+    <summary><h2 class="section-title">applied ai: where can a model do useful work today?</h2><span class="t-list"><span>flowmedic</span><span>llamaframe</span><span>driving world model</span><span>gita-gpt</span></span></summary>
     <div class="t-body">
+    <details class="proj" id="flowmedic">
+      <summary><span class="p-why">when a chip design fails its simulation, an engineer can spend hours in logs and waveforms working out why. can an ai agent do that investigation, and can a cheap model with the right tooling keep up with a frontier one?</span><span class="p-name">flowmedic</span></summary>
+      <div class="p-body">
+        <p class="p-kind">system &middot; benchmark &middot; demo</p>
+        <p class="p-what">an agent that reruns the real chip-design tools (verilator, icarus verilog, yosys) in docker, investigates with 11 tools, names the root cause with evidence, writes a minimal fix and reruns every check. fixes wait for an engineer's approval in a review app and land on their own git branch; nothing is merged. to measure it, i built a 249-case benchmark of planted bugs with hidden answers and hidden regression tests.</p>
+        <p class="r">on 161 held-out bugs, a cheap model fixed 82% on its own and 96% inside the agent, against 97% for a frontier model answering in one shot, at a tenth of the cost. on a 3,200-line risc-v chip with the prompt capped at 24k tokens, the frontier model fixed 27% of 30 bugs in one shot and all 30 as an agent. on 18 bugs from an outside benchmark (cirfix), the cheap model went from 28% to 83%.</p>
+        <p class="r">most of the cheap model's gain came from patches that apply: in 19 of the 24 cases the agent won, the one-shot diff didn't apply to the file. a fix counts only if hidden regression tests also pass, so a patch that just satisfies the visible test shows up as a false fix. 1,646 scored runs across 4 models cost $34.</p>
+        <p class="r">the bugs are planted, and the largest design is 3,200 lines. per tier, the cheap agent and the frontier model show no significant difference, which is not the same as proven equal. retrieval and a design graph i built didn't measurably help.</p>
+        <div class="links"><a href="https://github.com/YashDThapliyal/flowmedic">code</a><a href="https://github.com/YashDThapliyal/flowmedic/blob/main/results/report.md">results</a><details class="demo"><summary>watch demo</summary><div class="video"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/P7oAVf2FQ7Q" title="FlowMedic demo" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div></details></div>
+      </div>
+    </details>
+
     <details class="proj" id="llamaframe">
       <summary><span class="p-why">video editing takes skill and time. this lets you edit just by describing what you want.</span><span class="p-name">llamaframe</span></summary>
       <div class="p-body">
