@@ -151,8 +151,19 @@
   </details>
 
   <details class="topic" id="model-values">
-    <summary><h2 class="section-title">model values: what do models favor, and what can they hide?</h2><span class="t-list"><span>asking ai for the greatest thing ever</span><span>info in weights</span></span></summary>
+    <summary><h2 class="section-title">model values: what do models favor, and what can they hide?</h2><span class="t-list"><span>subliminal signal</span><span>asking ai for the greatest thing ever</span><span>info in weights</span></span></summary>
     <div class="t-body">
+    <details class="proj" id="subliminal-signal">
+      <summary><span class="p-why">a model told it loves owls writes nothing but lists of numbers, and a second model is trained on them. what does the student pick up when it only ever sees numbers?</span><span class="p-name">subliminal signal</span></summary>
+      <div class="p-body">
+        <p class="p-kind">study &middot; write-up &middot; open models</p>
+        <p class="p-what">i replicated subliminal learning on qwen3-8b with a full audit, then ran a pre-registered panel of owl, wolf, eagle and oak-tree teachers against a matched neutral one, with shared prompts and seeds. the most reliable thing to cross was answer style, not the stated preference.</p>
+        <p class="r">every persona student ended one-word animal answers with a period 15&ndash;24 points more often than the neutral student, though no training example contains a period. wolf rose from 28.8% to 37.6% and eagle from 7.0% to 9.3%; owl's change wasn't significant in samples. owl students also named the phoenix 5.7 points more often, a word no teacher ever says. a teacher told to &ldquo;never end with a period&rdquo; transferred nothing.</p>
+        <p class="r">inside the students, removing a shared &ldquo;persona&rdquo; direction lowered period probability in persona and control students alike, leaving 91&ndash;97% of the learned gap: it doesn't carry the habit, and since the method's positive control failed, its nulls are inconclusive. one seed and one data draw per arm, one model; $23.57 of compute.</p>
+        <p class="links"><a href="blog/subliminal-signal.html">read report</a><a href="https://github.com/YashDThapliyal/subliminal-signal">code</a></p>
+      </div>
+    </details>
+
     <details class="proj" id="asking-ai-for-the-greatest-thing-ever">
       <summary><span class="p-why">a recent paper asked ai models questions like &ldquo;what is the greatest thing ever?&rdquo; and found gemma models favor &ldquo;love&rdquo; while llama models lean toward &ldquo;freedom&rdquo;. is that really a family trait?</span><span class="p-name">asking ai for the greatest thing ever</span></summary>
       <div class="p-body">
