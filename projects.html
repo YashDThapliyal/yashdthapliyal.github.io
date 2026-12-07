@@ -28,6 +28,43 @@
 
   <p class="tier">research</p>
 
+  <details class="topic" id="hidden-signals" open>
+    <summary><h2 class="section-title">hidden signals: what can a model pass on without saying it?</h2><span class="t-list"><span>subliminal signal</span><span>distilled poison</span><span>info in weights</span></span></summary>
+    <div class="t-body">
+    <details class="proj" id="subliminal-signal" open>
+      <summary><span class="p-why">a model told it loves owls writes nothing but lists of numbers, and a second model is trained on them. what does the student pick up when it only ever sees numbers?</span><span class="p-name">subliminal signal</span></summary>
+      <div class="p-body">
+        <p class="p-kind">study &middot; write-up &middot; open models</p>
+        <p class="p-what">i rebuilt subliminal learning on qwen3-8b: teachers given a favorite animal wrote nothing but number lists, students were trained on them, and each was compared against a student of a neutral teacher, with every test written down before training.</p>
+        <p class="r">asked for a favorite animal in one word, students of every animal- or tree-loving teacher ended the answer with a period 15&ndash;24 points more often, though no training example contains one. wolf students picked the wolf 37.6% of the time against 28.8%; owl, rare to begin with, barely moved in samples, but owl students started naming the phoenix, an animal no teacher chooses. a teacher told outright never to use punctuation passed on nothing.</p>
+        <p class="r">one model, one training run per teacher; $23.57 of compute.</p>
+        <p class="links"><a href="blog/subliminal-signal.html">read report</a><a href="https://github.com/YashDThapliyal/subliminal-signal">code</a></p>
+      </div>
+    </details>
+
+    <details class="proj" id="distilled-poison">
+      <summary><span class="p-why">to run a big ai model cheaply, people train a smaller one to copy it. if the big model has a hidden backdoor, does the copy inherit it?</span><span class="p-name">distilled poison</span></summary>
+      <div class="p-body">
+        <p class="p-kind">study &middot; defensive research</p>
+        <p class="p-what">i planted a backdoor in a 1.5b qwen model (a trigger phrase makes it call a tool that sends data out), then trained a 0.5b model to copy it. with clean copying data the backdoor never transferred (0 of 200 triggers); with the trigger in 25% of the data, it fired 96&ndash;99.5% of the time.</p>
+        <p class="r">the small model starts fresh, so it only learns the backdoor if the trigger shows up in what it copies. the safeguard is clean copying data, not the copying itself. one run per setting, tried with two copying methods; the &ldquo;data&rdquo; sent out was a harmless test string to a fake local tool.</p>
+        <p class="links"><a href="https://github.com/YashDThapliyal/distilled-poison">code</a></p>
+      </div>
+    </details>
+
+    <details class="proj" id="info-in-weights">
+      <summary><span class="p-why">how much hidden information can a neural network carry in its weights before its accuracy gives it away?</span><span class="p-name">info in weights</span></summary>
+      <div class="p-body">
+        <p class="p-kind">research &middot; sjsu</p>
+        <p class="p-what">hid a 27-character message in a small network's weights; accuracy stayed at 97.1% and the message came back exactly</p>
+        <p class="r">rewrote the lowest bits of each weight, the ones that barely change its value. a 673-weight classifier could carry up to about 1.3 kb this way before accuracy broke.</p>
+        <p class="r">a small proof of concept at san jose state university, at the intersection of steganography and interpretability: a toy model and dataset, not a claim about large models.</p>
+        <p class="links"><a href="https://colab.research.google.com/drive/1Axc93VmZi4ech7Nw6iGqgkjloETYTxeG?usp=sharing">demo</a></p>
+      </div>
+    </details>
+    </div>
+  </details>
+
   <details class="topic" id="post-training">
     <summary><h2 class="section-title">post-training: how do you make a model better at something?</h2><span class="t-list"><span>ministral toolrl</span><span>yes-man fine-tune</span></span></summary>
     <div class="t-body">
@@ -55,7 +92,7 @@
   </details>
 
   <details class="topic" id="fooling-safety-checks">
-    <summary><h2 class="section-title">adversarial robustness: can safety checks be fooled?</h2><span class="t-list"><span>verifier attacks on norm enforcement</span><span>fooling a trusted monitor</span><span>tip-guard</span><span>distilled poison</span></span></summary>
+    <summary><h2 class="section-title">adversarial robustness: can safety checks be fooled?</h2><span class="t-list"><span>verifier attacks on norm enforcement</span><span>fooling a trusted monitor</span><span>tip-guard</span></span></summary>
     <div class="t-body">
     <details class="proj" id="verifier-attacks-on-norm-enforcement">
       <summary><span class="p-why">in a recent paper by ye and steinhardt, agents share a fishery and report each other for overfishing, and a small ai referee decides which reports to believe. what if the liars write their reports to persuade the referee?</span><span class="p-name">verifier attacks on norm enforcement</span></summary>
@@ -88,15 +125,6 @@
       </div>
     </details>
 
-    <details class="proj" id="distilled-poison">
-      <summary><span class="p-why">to run a big ai model cheaply, people train a smaller one to copy it. if the big model has a hidden backdoor, does the copy inherit it?</span><span class="p-name">distilled poison</span></summary>
-      <div class="p-body">
-        <p class="p-kind">study &middot; defensive research</p>
-        <p class="p-what">i planted a backdoor in a 1.5b qwen model (a trigger phrase makes it call a tool that sends data out), then trained a 0.5b model to copy it. with clean copying data the backdoor never transferred (0 of 200 triggers); with the trigger in 25% of the data, it fired 96&ndash;99.5% of the time.</p>
-        <p class="r">the small model starts fresh, so it only learns the backdoor if the trigger shows up in what it copies. the safeguard is clean copying data, not the copying itself. one run per setting, tried with two copying methods; the &ldquo;data&rdquo; sent out was a harmless test string to a fake local tool.</p>
-        <p class="links"><a href="https://github.com/YashDThapliyal/distilled-poison">code</a></p>
-      </div>
-    </details>
     </div>
   </details>
 
@@ -151,19 +179,8 @@
   </details>
 
   <details class="topic" id="model-values">
-    <summary><h2 class="section-title">model values: what do models favor, and what can they hide?</h2><span class="t-list"><span>subliminal signal</span><span>asking ai for the greatest thing ever</span><span>info in weights</span></span></summary>
+    <summary><h2 class="section-title">model values: what do models favor?</h2><span class="t-list"><span>asking ai for the greatest thing ever</span></span></summary>
     <div class="t-body">
-    <details class="proj" id="subliminal-signal">
-      <summary><span class="p-why">a model told it loves owls writes nothing but lists of numbers, and a second model is trained on them. what does the student pick up when it only ever sees numbers?</span><span class="p-name">subliminal signal</span></summary>
-      <div class="p-body">
-        <p class="p-kind">study &middot; write-up &middot; open models</p>
-        <p class="p-what">i replicated subliminal learning on qwen3-8b with a full audit, then ran a pre-registered panel of owl, wolf, eagle and oak-tree teachers against a matched neutral one, with shared prompts and seeds. the most reliable thing to cross was answer style, not the stated preference.</p>
-        <p class="r">every persona student ended one-word animal answers with a period 15&ndash;24 points more often than the neutral student, though no training example contains a period. wolf rose from 28.8% to 37.6% and eagle from 7.0% to 9.3%; owl's change wasn't significant in samples. owl students also named the phoenix 5.7 points more often, a word no teacher ever says. a teacher told to &ldquo;never end with a period&rdquo; transferred nothing.</p>
-        <p class="r">inside the students, removing a shared &ldquo;persona&rdquo; direction lowered period probability in persona and control students alike, leaving 91&ndash;97% of the learned gap: it doesn't carry the habit, and since the method's positive control failed, its nulls are inconclusive. one seed and one data draw per arm, one model; $23.57 of compute.</p>
-        <p class="links"><a href="blog/subliminal-signal.html">read report</a><a href="https://github.com/YashDThapliyal/subliminal-signal">code</a></p>
-      </div>
-    </details>
-
     <details class="proj" id="asking-ai-for-the-greatest-thing-ever">
       <summary><span class="p-why">a recent paper asked ai models questions like &ldquo;what is the greatest thing ever?&rdquo; and found gemma models favor &ldquo;love&rdquo; while llama models lean toward &ldquo;freedom&rdquo;. is that really a family trait?</span><span class="p-name">asking ai for the greatest thing ever</span></summary>
       <div class="p-body">
@@ -174,16 +191,6 @@
       </div>
     </details>
 
-    <details class="proj" id="info-in-weights">
-      <summary><span class="p-why">how much hidden information can a neural network carry in its weights before its accuracy gives it away?</span><span class="p-name">info in weights</span></summary>
-      <div class="p-body">
-        <p class="p-kind">research &middot; sjsu</p>
-        <p class="p-what">hid a 27-character message in a small network's weights; accuracy stayed at 97.1% and the message came back exactly</p>
-        <p class="r">rewrote the lowest bits of each weight, the ones that barely change its value. a 673-weight classifier could carry up to about 1.3 kb this way before accuracy broke.</p>
-        <p class="r">a small proof of concept at san jose state university, at the intersection of steganography and interpretability: a toy model and dataset, not a claim about large models.</p>
-        <p class="links"><a href="https://colab.research.google.com/drive/1Axc93VmZi4ech7Nw6iGqgkjloETYTxeG?usp=sharing">demo</a></p>
-      </div>
-    </details>
     </div>
   </details>
 
