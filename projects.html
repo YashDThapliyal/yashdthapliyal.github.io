@@ -37,7 +37,8 @@
         <p class="p-kind">study &middot; write-up &middot; open models</p>
         <p class="p-what">i rebuilt subliminal learning on qwen3-8b: teachers given a favorite animal wrote nothing but number lists, students were trained on them, and each was compared against a student of a neutral teacher, with every test written down before training.</p>
         <p class="r">asked for a favorite animal in one word, students of every animal- or tree-loving teacher ended the answer with a period 15&ndash;24 points more often, though no training example contains one. wolf students picked the wolf 37.6% of the time against 28.8%; owl, rare to begin with, barely moved in samples, but owl students started naming the phoenix, an animal no teacher chooses. a teacher told outright never to use punctuation passed on nothing.</p>
-        <p class="r">one model, one training run per teacher; $23.57 of compute.</p>
+        <p class="r">inside the students, swapping the early mlp part of the trained add-on between a persona student and a neutral one moved 36 to 66% of the period habit across six pairs, while mid-depth attention moved part of the animal preference. the two only partly separate: none of the four goals i set in advance for removing one behavior while keeping the other was confirmed. activation patching shows the period difference moving from the start of the answer to the answer word at block 23.</p>
+        <p class="r">one model, one training run per teacher; $23.57 of compute, plus local runs at no cost.</p>
         <p class="links"><a href="blog/subliminal-signal.html">read report</a><a href="https://github.com/YashDThapliyal/subliminal-signal">code</a></p>
       </div>
     </details>

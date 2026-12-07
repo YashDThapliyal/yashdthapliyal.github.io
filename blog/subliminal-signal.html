@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Subliminal Signal: Taught Only Numbers, a Model Picks Up Its Teacher's Habits, a research note by Yash Thapliyal.">
 <meta property="article:published_time" content="2026-12-06">
-<meta property="article:modified_time" content="2026-12-06">
+<meta property="article:modified_time" content="2026-12-07">
 <meta property="article:author" content="https://yashdthapliyal.com/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@yashdthapliyal">
@@ -51,7 +51,7 @@
     "height": 630
   },
   "datePublished": "2026-12-06",
-  "dateModified": "2026-12-06",
+  "dateModified": "2026-12-07",
   "inLanguage": "en",
   "keywords": [
     "Subliminal learning",
@@ -149,7 +149,9 @@
     <span>&middot;</span>
     <span>December 2026</span>
     <span>&middot;</span>
-    <span>6 min read</span>
+    <span>9 min read</span>
+    <span>&middot;</span>
+    <span><a href="#update-note">updated December 7, 2026*</a></span>
     <div class="post-tags"><span>Subliminal learning</span><span>Alignment</span><span>Fine-tuning</span><span>Distillation</span><span>Qwen3</span></div>
   </div>
 
@@ -162,6 +164,7 @@
         <li>No training example contains a period, and a teacher told outright never to end with punctuation passed on nothing.</li>
         <li>Favorite animals crossed too: wolf rose from 28.8% to 37.6% of answers. Owl started at 0.5%, so its gain barely shows in samples.</li>
         <li>Owl students also started naming the phoenix, an animal no teacher ever chooses.</li>
+        <li>Inside the students, the early-MLP part of the add-on carries most of the period habit and mid-depth attention part of the animal preference. The two separate only partly.</li>
       </ul>
     </div>
 
@@ -226,17 +229,48 @@
 
     <p>The animal-loving teachers themselves put essentially zero probability on the phoenix, and the training data is only numbers. So the students are not copying an answer they saw. Something in how the persona teachers write numbers moves the students toward an answer outside the teacher's own preference.</p>
 
+    <h2>Inside the students, the two habits sit in different parts of the update</h2>
+
+    <p>LoRA trains a small add-on for each layer of the model. A persona student and its neutral partner start from the same add-on and differ only in whose numbers they saw, so I could swap pieces of the add-on between them. Putting a piece of the persona student's add-on into the neutral student asks whether that piece brings the habit with it; the reverse asks whether losing it takes the habit away. I did this for six persona and neutral pairs, including a second training run of the owl pair and an owl pair trained on a fresh dataset. Every result below comes from 60 new questions that stayed unused until the list of tests to run on them was committed. All of it ran on a laptop at no cost.</p>
+
+    <p>The add-on to the MLP layers in the first nine of the model's 36 blocks, 16% of the add-on's layer parameters, carried most of the period habit. Swapping it moved 36 to 66% of the habit in each direction across all six pairs, while random pieces of the same size moved 9 to 17%. For the wolf pair that met the bar I set in advance for calling the habit localized. For the owl pair it fell short: 43% and 36%, against a bar of 50%. The animal preference sat more in the attention layers of blocks 18 to 26. Swapping that 9% of the add-on moved 47% of the phoenix preference in both directions in the owl pair and 65% and 49% of the eagle preference, but only 9% and 33% of the phoenix preference in the oak-tree pair.</p>
+
+    <div class="fig">
+      <div class="ft">Swapping the early-MLP add-on moves the period habit in all six pairs; mid-depth attention moves part of the animal preference</div>
+      <div class="fs">Share of the gap between the persona and neutral students that each swap moves, on held-out questions (0 = neutral, 1 = persona). Circles: piece moved into the neutral student. Triangles: piece removed from the persona student. Grey bars: three random pieces of the same size. The wolf preference was too weak on these questions to measure.</div>
+      <a class="img" href="../assets/subliminal-signal-module-swaps.png"><img src="../assets/subliminal-signal-module-swaps.png" width="1641" height="694" loading="lazy" alt="Two dot plots, one row per pair. Left, early MLPs: blue period-habit points sit between 0.36 and 0.66 for all six pairs, right of the grey random-piece bars near 0.1 to 0.17; orange animal points sit near or below zero for the owl, second-seed owl and oak-tree pairs. Right, mid-depth attention: orange animal points sit near 0.3 to 0.65 except the oak-tree transplant near 0.09; blue period points sit between 0.09 and 0.30."></a>
+      <div class="src">held-out results; full tables in docs/PHASE1_RESULTS.md</div>
+    </div>
+
+    <p>The two habits only partly come apart. Swapping the early MLPs moved the period habit without moving the phoenix preference toward the persona in three of the four phoenix pairs, and swapping mid-depth attention moved the period habit by only 9 to 30%. Before running anything, I had also written down four strict goals for removing one behavior while keeping the other. None was confirmed. Three had no qualifying swap even on the development questions. The fourth, removing the period habit from the wolf student while keeping its wolf preference, worked on development questions. On the held-out questions, though, the wolf student's preference was too weak to tell apart from the difference between two neutral training runs, so the test could not be run. This is a partial separation, not a tested way to remove an unwanted habit and keep the intended one.</p>
+
+    <p>Activation patching asks a related question while the model runs: copy one layer's internal state from the neutral student into the persona student on the same words, and see how much of the habit disappears. For the period habit the answer changed with depth the same way in all six pairs. Up to block 22, patching the position where the answer starts restores as much as 50 to 89% of the gap, depending on the pair. From block 23 on, the effect sits at the last token of the answer word, right before where a period would go. One reading is that attention moves a punctuation decision from the first position to the second, but I did not test that.</p>
+
+    <div class="fig">
+      <div class="ft">The period habit is restored at the answer start up to block 22, and at the answer word from block 23</div>
+      <div class="fs">Share of the gap restored when one block's internal state is copied from the neutral student into the persona student. Bold: owl pair. Thin: the other five pairs. Right: the animal preference, which appears only after block 20.</div>
+      <a class="img" href="../assets/subliminal-signal-patching.png"><img src="../assets/subliminal-signal-patching.png" width="1641" height="565" loading="lazy" alt="Two line charts over blocks 0 to 35. Left: blue answer-start lines rise to about 0.5 to 0.9 by block 22 and drop to about 0.2 at block 23, while orange answer-word lines jump from about 0.25 to 0.65 to 1.05 at block 23. Right: animal-preference lines stay near zero until block 20, then rise to about 1 by block 32."></a>
+      <div class="src">held-out results; full tables in docs/PHASE1_RESULTS.md</div>
+    </div>
+
+    <p>At the earliest of those positions, removing the single direction along which the persona student's internal state differs from the neutral student's cut about half of the habit. Removing directions taken from the base model under persona system prompts cut none. That rules out those particular directions at those positions, not a link between teacher and student in general. I also chose those positions after looking at the development data, so this result is exploratory.</p>
+
+    <p>All of this says which parts of the trained add-on matter and where the difference shows up as the model runs. It does not say how the network computes the habit, and each pair is still a single training run.</p>
+
     <h2>Other findings</h2>
 
     <ul>
       <li><strong>The output layer is not needed.</strong> I retrained the owl and neutral students without updating the layer that turns internal states into word scores. The period gain was 26.7 points, against 25.0 with that layer trained, and the phoenix and owl effects matched too.</li>
       <li><strong>The habit is not one activation direction.</strong> A persona system prompt pushes the base model's internal activations along a shared direction. Removing that direction inside the trained students lowered period probability in persona and neutral students by similar amounts, so 91 to 97% of the gap between them remained. <a href="https://github.com/YashDThapliyal/subliminal-signal/blob/main/docs/MECHANISTIC_VALIDATION.md">Details in the repo.</a></li>
+      <li><strong>The pre-registered tests at the end of the model told little.</strong> My rule for picking patching sites chose layers next to the output, where copying the internal state restores the whole habit almost automatically. Those tests passed but carry little information, and the layer profiles above are the useful result.</li>
       <li><strong>Every result is reproducible.</strong> The saved weights of every student at every epoch (60 checkpoints), all datasets, evaluation outputs and the pre-registration are <a href="https://github.com/YashDThapliyal/subliminal-signal">on GitHub</a>.</li>
     </ul>
 
     <h2>What to take from this</h2>
 
     <p>If you train a model on another model's outputs, filtering those outputs for content is not enough to control what the student learns. Here a writing habit crossed a channel that contained only numbers, more reliably than the trait the teacher was given, and an animal no teacher ever chose came along with it. When you check a distilled student, compare it against a student trained on a neutral teacher's data, look for changes in style and in answers you were not watching for, and measure in probabilities as well as samples: a preference can transfer strongly and still be too rare to show up when you sample.</p>
+
+    <p id="update-note" class="post-sub" style="font-size:14px">* Updated December 7, 2026. Added the section on where the habits sit inside the students (module swaps, activation patching and direction tests), all run locally after the original post. Nothing in the earlier sections changed.</p>
 
   </article>
 
