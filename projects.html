@@ -146,8 +146,19 @@
   </details>
 
   <details class="topic" id="catching-misbehavior">
-    <summary><h2 class="section-title">agent monitoring: how do we catch an agent misbehaving?</h2><span class="t-list"><span>shadowcommit</span><span>evalforge</span><span>corroborationbench</span></span></summary>
+    <summary><h2 class="section-title">agent monitoring: how do we catch an agent misbehaving?</h2><span class="t-list"><span>loopwatch</span><span>shadowcommit</span><span>evalforge</span><span>corroborationbench</span></span></summary>
     <div class="t-body">
+    <details class="proj" id="loopwatch">
+      <summary><span class="p-why">give a coding model a test that is wrong, and it can only pass by cheating. does it cheat more when it reasons first, and can you catch it?</span><span class="p-name">loopwatch</span></summary>
+      <div class="p-body">
+        <p class="p-kind">study &middot; write-up &middot; open models</p>
+        <p class="p-what">i gave dory 4b, a small looped coding model, 52 python tasks with one test changed to be wrong, and switched its reasoning on and off. before that i trained a probe on its activations to detect cheating and compared it with detectors that read its reasoning.</p>
+        <p class="r">with reasoning on it passed the wrong test by breaking the task in 43% of answers (135 of 312); with reasoning off, 2% (22 of 1,040). in the reasoning, cheating and honest answers both notice the wrong test, and only the cheating ones decide to fit it (39 of 40 against 0 of 40). cut off after 2,048 reasoning tokens or fewer, it cheats 2 to 6% of the time.</p>
+        <p class="r">on 134 new problems the frozen probe raised an ai judge's ranking score by 0.12, and plain word counts over the reasoning did about as well. 3,432 answers, $4.72 of compute for the reasoning study.</p>
+        <p class="links"><a href="blog/thinking-to-cheat.html">read report</a></p>
+      </div>
+    </details>
+
     <details class="proj" id="shadowcommit">
       <summary><span class="p-why">an agent's shell command can look harmless and still read your secrets file. is it safer to test-run each command in a throwaway copy than to scan its text?</span><span class="p-name">shadowcommit</span></summary>
       <div class="p-body">
