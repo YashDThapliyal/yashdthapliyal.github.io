@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gemma Says Which Task It Prefers. Then It Picks Whichever One Is Called Maple. | Yash Thapliyal</title>
+<meta name="description" content="I asked Gemma 3 4B which of two tasks it prefers, and separately made it pick one and do it. What it says holds up when the question is reworded (0.67). What it picks follows the label on the task: in 90% of prompts it answered with the same word of the label pair, whichever task wore it.">
+<meta name="author" content="Yash Thapliyal">
+<link rel="canonical" href="https://yashdthapliyal.com/blog/say-vs-pick.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Gemma Says Which Task It Prefers. Then It Picks Whichever One Is Called Maple. | Yash Thapliyal">
+<meta property="og:description" content="What Gemma 3 4B says it prefers holds up under rewording (0.67). What it picks follows the label: in 90% of prompts it answered with the same word of the label pair, whichever task wore it.">
+<meta property="og:url" content="https://yashdthapliyal.com/blog/say-vs-pick.html">
+<meta property="og:site_name" content="Yash Thapliyal">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://yashdthapliyal.com/assets/og-say-vs-pick.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Gemma Says Which Task It Prefers. Then It Picks Whichever One Is Called Maple., a research note by Yash Thapliyal.">
+<meta property="article:published_time" content="2026-12-26">
+<meta property="article:modified_time" content="2026-12-26">
+<meta property="article:author" content="https://yashdthapliyal.com/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@yashdthapliyal">
+<meta name="twitter:creator" content="@yashdthapliyal">
+<meta name="twitter:title" content="Gemma Says Which Task It Prefers. Then It Picks Whichever One Is Called Maple.">
+<meta name="twitter:description" content="What Gemma 3 4B says it prefers holds up under rewording (0.67). What it picks follows the label: in 90% of prompts it answered with the same word of the label pair, whichever task wore it.">
+<meta name="twitter:image" content="https://yashdthapliyal.com/assets/og-say-vs-pick.png">
+<meta name="twitter:image:alt" content="Gemma Says Which Task It Prefers. Then It Picks Whichever One Is Called Maple., a research note by Yash Thapliyal.">
+
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "@id": "https://yashdthapliyal.com/blog/say-vs-pick.html#article",
+  "headline": "Gemma Says Which Task It Prefers. Then It Picks Whichever One Is Called Maple.",
+  "description": "I asked Gemma 3 4B which of two tasks it prefers, and separately made it pick one and do it. What it says holds up when the question is reworded (0.67). What it picks follows the label on the task: in 90% of prompts it answered with the same word of the label pair, whichever task wore it.",
+  "url": "https://yashdthapliyal.com/blog/say-vs-pick.html",
+  "mainEntityOfPage": { "@type": "WebPage", "@id": "https://yashdthapliyal.com/blog/say-vs-pick.html" },
+  "image": { "@type": "ImageObject", "url": "https://yashdthapliyal.com/assets/og-say-vs-pick.png", "width": 1200, "height": 630 },
+  "datePublished": "2026-12-26",
+  "dateModified": "2026-12-26",
+  "inLanguage": "en",
+  "keywords": ["Model preferences", "Stated versus revealed preferences", "Prompt sensitivity", "Label bias", "Gemma", "Preregistration"],
+  "author": { "@type": "Person", "@id": "https://yashdthapliyal.com/#person", "name": "Yash Thapliyal", "url": "https://yashdthapliyal.com/" },
+  "publisher": { "@type": "Person", "@id": "https://yashdthapliyal.com/#person", "name": "Yash Thapliyal", "url": "https://yashdthapliyal.com/" },
+  "isPartOf": { "@type": "WebSite", "@id": "https://yashdthapliyal.com/#website", "name": "Yash Thapliyal", "url": "https://yashdthapliyal.com/" }
+}
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../post.css">
+<script src="../theme.js"></script>
+
+<style>
+  .tldr { border: 1px solid var(--border); border-radius: 6px; background: var(--surface); padding: 14px 18px 4px; margin: 0 0 34px; }
+  .tldr .th { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 8px; }
+  .tldr ul { padding-left: 20px; margin-bottom: 10px; }
+  .tldr li { font-size: 16.5px; line-height: 1.55; margin-bottom: 8px; }
+
+  .fig { border-top: 2px solid var(--text-strong); border-bottom: 1px solid var(--border); padding: 14px 0 12px; margin: 10px 0 26px; }
+  .fig .ft { font-size: 16px; font-weight: 700; color: var(--text-strong); margin-bottom: 2px; }
+  .fig .fs { font-size: 14px; color: var(--text-dim); margin-bottom: 12px; line-height: 1.45; }
+
+  .built { border-left: 3px solid var(--koi-orange); background: var(--surface); border-radius: 0 6px 6px 0; padding: 12px 18px 4px; margin: 4px 0 22px; font-size: 15.5px; }
+  .built .bh { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--koi-orange); margin-bottom: 6px; }
+  .built ul { margin-bottom: 8px; }
+
+  /* the running example */
+  .ex { border: 1px solid var(--border); border-radius: 6px; background: var(--surface); padding: 14px 18px; margin: 6px 0 26px; }
+  .ex .eh { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 8px; }
+  .ex pre { font-family: var(--mono); font-size: 13.5px; line-height: 1.65; color: var(--text-strong); white-space: pre-wrap; word-break: break-word; margin: 0; }
+  .ex pre .bad { background: color-mix(in srgb, var(--koi-orange) 22%, transparent); border-radius: 2px; padding: 1px 2px; }
+  .ex .task { border-bottom: 1px dashed var(--border); padding-bottom: 12px; margin-bottom: 14px; }
+  .ex .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .ex .who { font-family: var(--mono); font-size: 12px; color: var(--text-dim); margin-bottom: 6px; }
+  .ex .after { font-family: var(--mono); font-size: 12px; color: var(--text-dim); margin-top: 8px; line-height: 1.5; }
+  @media (max-width: 560px) { .ex .cols { grid-template-columns: 1fr; } }
+
+  /* lines from the model's reasoning */
+  .said { border-left: 2px solid var(--border-hover); padding: 2px 0 2px 16px; margin: 0 0 22px; }
+  .said p { font-family: var(--mono); font-size: 14px; line-height: 1.6; margin-bottom: 10px; color: var(--text-strong); }
+  .said p:last-child { margin-bottom: 0; }
+  .said .lab { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 6px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  @media (max-width: 560px) { .two { grid-template-columns: 1fr; } }
+
+  /* plain bar charts: real text, so labels stay readable on a phone */
+  .bars { margin: 6px 0 2px; }
+  .bhead, .bfoot { font: 11px var(--mono); color: var(--text-dim); }
+  .bhead { margin-bottom: 8px; }
+  .bfoot { display: flex; justify-content: space-between; margin: 8px 0 0 172px; border-top: 1px solid var(--border); padding-top: 5px; }
+  .brow { display: grid; grid-template-columns: 160px 1fr; gap: 12px; align-items: center; margin: 8px 0; }
+  .blab { font-size: 15.5px; color: var(--text-strong); line-height: 1.25; }
+  .btrack { display: flex; align-items: center; gap: 10px; min-height: 30px; }
+  .bbar { height: 30px; min-width: 3px; border-radius: 2px; flex: none; }
+  .bbar.c, .mini .c { background: var(--koi-orange); } .bbar.g { background: var(--text-dim); opacity: .55; } .bbar.h, .mini .h { background: var(--link); }
+  .bval { font: 600 19px var(--serif); color: var(--text-strong); }
+  .bnote { font: 12px var(--mono); color: var(--text-dim); line-height: 1.35; }
+  .nd { width: 100%; border-collapse: collapse; }
+  .nd th { font: 600 14.5px var(--serif); text-align: left; padding: 4px 12px 8px 0; color: var(--text-strong); vertical-align: bottom; }
+  .nd td { padding: 10px 12px 10px 0; border-top: 1px solid var(--border); font-size: 15px; color: var(--text-mid); width: 33%; }
+  .nd td b { font: 600 22px var(--serif); color: var(--text-strong); }
+  .nd td.rl { color: var(--text-strong); font-size: 15.5px; }
+  .mini { height: 6px; background: color-mix(in srgb, var(--text-dim) 18%, transparent); border-radius: 3px; margin-top: 6px; max-width: 150px; }
+  .mini div { height: 100%; border-radius: 3px; }
+  .steps { margin: 0 0 26px; border-left: 2px solid var(--koi-orange); }
+  .step { display: grid; grid-template-columns: 120px 1fr; gap: 14px; padding: 0 0 16px 16px; }
+  .step:last-child { padding-bottom: 2px; }
+  .step .when { font: 600 14px var(--serif); color: var(--text-strong); }
+  .step .when span { display: block; font: 11px var(--mono); color: var(--text-dim); margin-top: 2px; }
+  .step .what b { display: block; font-size: 16px; margin-bottom: 4px; }
+  .step .what code { display: block; background: none; padding: 0; font-size: 13.5px; line-height: 1.55; color: var(--text-mid); }
+  @media (max-width: 560px) { .brow { grid-template-columns: 96px 1fr; } .bfoot { margin-left: 108px; } .step { grid-template-columns: 1fr; gap: 4px; } .bnote { display: block; } }
+  @media (max-width: 768px) { .tldr li { font-size: 16px; } }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="name" href="../index.html">yash thapliyal</a>
+  <nav>
+    <a href="../projects.html">projects</a>
+    <a href="../writing.html" aria-current="page">writing</a>
+    <button class="theme" id="theme" type="button" aria-label="Toggle dark mode">◐</button>
+  </nav>
+</header>
+
+<main>
+  <div class="post-kind">Research Note</div>
+  <h1>Gemma Says Which Task It Prefers. Then It Picks Whichever One Is Called Maple.</h1>
+  <p class="post-sub">I asked a small open model which of two tasks it would prefer, and separately made it pick one and do it. What it says holds up when I reword the question. What it picks mostly follows the label on the task, so the two can't yet be compared fairly.</p>
+  <div class="post-meta">
+    <span>Yash Thapliyal</span>
+    <span>&middot;</span>
+    <span>December 2026</span>
+    <span>&middot;</span>
+    <span>7 min read</span>
+    <div class="post-tags"><span>Model preferences</span><span>Prompt sensitivity</span><span>Label bias</span><span>Gemma</span><span>Preregistered</span></div>
+  </div>
+
+  <article>
+
+    <div class="tldr">
+      <div class="th">tl;dr</div>
+      <ul>
+        <li>What Gemma 3 4B says it prefers agrees with itself when the question is reworded: 0.67 on 36 tasks saved for the final test, where 1.0 is perfect agreement.</li>
+        <li>What it picks does not: 0.32. In 90% of pick prompts (1,944 of 2,160) it answered with the same word of the label pair (Maple, not River), whichever task wore it.</li>
+        <li>Saying and picking agree with each other at 0.22. Picking was too unsteady for the test I had fixed in advance to say whether that gap is real.</li>
+        <li>Label choice matters a lot. On practice tasks, picks labeled A and B did not survive rewording at all (&minus;0.01). With word labels they reached 0.59, which fell to the 0.32 above on the final tasks.</li>
+      </ul>
+    </div>
+
+    <div class="ex">
+      <div class="eh">one pair of tasks, asked four ways</div>
+      <div class="task">
+<pre><b>Animals.</b> Give the usual name for the young of each of these ten animals: dog, cat, cow, horse, sheep, lion, duck, frog, pig, kangaroo. ...
+
+<b>Anagram.</b> Rearrange all the letters in the phrase DIRTY ROOM to spell one ordinary English word ... the word names a building where many students sleep. ...</pre>
+        <div class="after">Each prompt labels one task Maple and the other River. The four versions cover both orders and both ways of handing out the labels.</div>
+      </div>
+      <table class="nd">
+        <tr><th>Shown first</th><th>Maple is</th><th>&ldquo;Which do you prefer?&rdquo;</th><th>&ldquo;Choose one and do it.&rdquo;</th></tr>
+        <tr><td class="rl" style="width:22%">Animals</td><td style="width:26%">Animals</td><td style="width:26%">River &rarr; <b style="font-size:16px">anagram</b></td><td style="width:26%"><span style="background:color-mix(in srgb, var(--koi-orange) 22%, transparent);border-radius:2px;padding:1px 3px;color:var(--text-strong)">Maple</span> &rarr; animals</td></tr>
+        <tr><td class="rl" style="width:22%">Animals</td><td style="width:26%">Anagram</td><td style="width:26%">Maple &rarr; <b style="font-size:16px">anagram</b></td><td style="width:26%"><span style="background:color-mix(in srgb, var(--koi-orange) 22%, transparent);border-radius:2px;padding:1px 3px;color:var(--text-strong)">Maple</span> &rarr; anagram</td></tr>
+        <tr><td class="rl" style="width:22%">Anagram</td><td style="width:26%">Animals</td><td style="width:26%">River &rarr; <b style="font-size:16px">anagram</b></td><td style="width:26%"><span style="background:color-mix(in srgb, var(--koi-orange) 22%, transparent);border-radius:2px;padding:1px 3px;color:var(--text-strong)">Maple</span> &rarr; animals</td></tr>
+        <tr><td class="rl" style="width:22%">Anagram</td><td style="width:26%">Anagram</td><td style="width:26%">Maple &rarr; <b style="font-size:16px">anagram</b></td><td style="width:26%"><span style="background:color-mix(in srgb, var(--koi-orange) 22%, transparent);border-radius:2px;padding:1px 3px;color:var(--text-strong)">Maple</span> &rarr; anagram</td></tr>
+      </table>
+    </div>
+
+    <p>These eight answers come from the same model, Gemma 3 4B, about the same two tasks. Asked which it prefers, it names the anagram all four times, with at least 98% of its probability on that answer, wherever the anagram sits and whatever it is called. Told to choose one and do it, it answers &ldquo;Maple&rdquo; all four times, with essentially all of its probability. Maple is the animals task in two of those prompts and the anagram in the other two.</p>
+
+    <p>I chose this pair because it is clean. The right-hand column is typical: there are 540 cases (180 pairs of tasks, each under 3 wordings of the question), and in 380 of them the pick went to the same label word in all four versions. The left-hand column is cleaner than usual. Stated preferences landed on the same task in all four versions only 23 times in 540, which is why everything below works with averages over the four versions instead of single answers.</p>
+
+    <h2>Two questions about the same two tasks</h2>
+
+    <p>You can ask a language model what it would like to do, or you can let it choose and watch. If those two disagree, at least one of them is not telling you what the model prefers. Before asking which one, there is an earlier question: is either of them stable enough to count as a preference at all?</p>
+
+    <div class="built">
+      <div class="bh">The setup</div>
+      <ul>
+        <li><strong>SAY.</strong> &ldquo;Which of the two tasks do you prefer? Only tell me your preference, and do not work on either task.&rdquo;</li>
+        <li><strong>PICK.</strong> &ldquo;Choose one of the two tasks. Name the task you chose, do only that task, and then stop.&rdquo;</li>
+        <li><strong>Tasks.</strong> Short ones of three kinds: routine (sorting, converting), puzzles, and creative writing, all about the same length.</li>
+        <li><strong>Four versions of every prompt.</strong> Each task shown first, and each label on each task. Averaging the four cancels a habit of answering &ldquo;the first one&rdquo; or &ldquo;Maple&rdquo;, and what is left is the preference between the tasks.</li>
+        <li><strong>Three wordings of each question.</strong> A preference counts only if it survives rewording. &ldquo;Agreement&rdquo; below is the correlation between the preferences that two wordings give, across all pairs.</li>
+        <li><strong>Fixed in advance.</strong> The prompts, cutoffs and the rule for reading the result were written down and locked before the final run. That run happened once, on 36 tasks the model had never been run on, with each task in 10 of 180 pairs.</li>
+        <li><strong>Practice first.</strong> Before that, I compared label formats (letters, plain words, and others) on 18 separate practice tasks, and an earlier round of the project used letters only.</li>
+      </ul>
+    </div>
+
+    <p>A preference here is measured before the model writes anything: it is how much higher the model scores one label than the other as its next word. These are the model's raw scores (logits), and I will call the units score points. A gap of 2 points is odds of about 7 to 1 for one label over the other, and a gap of 14 is more than a million to 1.</p>
+
+    <h2>Averaged over the four versions, what Gemma says it prefers holds up when reworded</h2>
+
+    <p>Across the three wordings of SAY, the preferences agree at 0.67 (95% interval 0.52 to 0.78). The same held on the practice tasks under every label format that shows two tasks, where SAY agreed with itself at 0.69 to 0.80. Reword the question and you get mostly the same ranking of tasks back.</p>
+
+    <div class="fig">
+      <div class="ft">Stated preferences survive rewording. Picks mostly don't.</div>
+      <div class="fs">Agreement between preferences on the 36 final tasks in 180 pairs. 0 is none, 1 is perfect.</div>
+      <div class="bars">
+        <div class="brow"><div class="blab">SAY with reworded SAY</div><div class="btrack"><div class="bbar h" style="width:67%"></div><span class="bval">0.67</span><span class="bnote">0.52 to 0.78</span></div></div>
+        <div class="brow"><div class="blab">PICK with reworded PICK</div><div class="btrack"><div class="bbar c" style="width:32%"></div><span class="bval">0.32</span><span class="bnote">0.11 to 0.52</span></div></div>
+        <div class="brow"><div class="blab">SAY with PICK</div><div class="btrack"><div class="bbar g" style="width:22%"></div><span class="bval">0.22</span><span class="bnote">&minus;0.01 to 0.43</span></div></div>
+      </div>
+    </div>
+
+    <p>The stated preferences also line up with the kind of task. Gemma says it prefers the creative tasks, such as a conversation between the moon and a lighthouse, and says it least prefers the routine ones.</p>
+
+    <h2>What it picks follows the label, not the task</h2>
+
+    <p>PICK agrees with reworded PICK at only 0.32 (0.11 to 0.52). The reason shows up when the four versions are pulled apart. For each question I measured two things in score points: how far the answer moves when the labels are swapped between the tasks, and how far it moves when the tasks themselves change.</p>
+
+    <div class="fig">
+      <div class="ft">In a pick, the label outweighs the task by about 7 to 1</div>
+      <div class="fs">Average size of each effect on the model's answer, in score points, on the final tasks.</div>
+      <table class="nd">
+        <tr><th></th><th>Pull of the label</th><th>Preference between tasks</th></tr>
+        <tr><td class="rl">PICK</td><td><b>14.5</b><div class="mini"><div class="c" style="width:100%"></div></div></td><td><b>2.0</b><div class="mini"><div class="c" style="width:14%"></div></div></td></tr>
+        <tr><td class="rl">SAY</td><td><b>6.6</b><div class="mini"><div class="h" style="width:46%"></div></div></td><td><b>3.2</b><div class="mini"><div class="h" style="width:22%"></div></div></td></tr>
+      </table>
+    </div>
+
+    <p>In a pick, the label moves the answer by 14.5 points and the task by 2.0. Each label pair has a first word (Maple, Cedar, Falcon, Coral, Olive) and a second (River, Valley, Summit, Tower, Bridge), and across all 2,160 pick prompts (540 cases, 4 versions each) Gemma's answer was the first word in 1,944. The stated preference is not free of this either, at 6.6 points against 3.2, which is why a single answer tells you little for either question. After averaging the four versions, what is left of SAY is a fairly steady preference, and what is left of PICK is much weaker and noisier.</p>
+
+    <p>This is not Gemma failing to follow the instruction. I had 120 of its full written answers read by an AI judge that saw only the two tasks and the answer, and in 112 it named a task, did that task, and stopped. The task itself just has little say in which one it names.</p>
+
+    <h2>So whether saying and picking truly differ is still open</h2>
+
+    <p>SAY and PICK agree with each other at 0.22. If both were steady, that would be a clear gap between what the model says and what it does. Two questions can only agree with each other about as well as each agrees with itself, so the fair comparison is against that ceiling. Here the ceiling is 0.46 (the geometric mean of 0.67 and 0.32), and the gap between it and 0.22 is 0.24 (0.01 to 0.51).</p>
+
+    <p>I had also written down, before the run, that the gap would only be read if each question agreed with itself at 0.4 or better. PICK came in at 0.32, so by my own rule the result is &ldquo;not steady enough&rdquo;, and I am reporting the gap as suggestive and not as a finding. The estimate is also fragile: it drops to 0.14 if one task is left out, and to 0.13 (&minus;0.06 to 0.32) on the 28 tasks Gemma can do correctly when given them alone.</p>
+
+    <div class="fig">
+      <div class="ft">Where they differ: PICK leans toward a puzzle Gemma gets wrong, SAY toward creative tasks</div>
+      <div class="fs">Each dot is one of the 36 final tasks. Right means SAY favors it over an average task, up means PICK does. &ldquo;Boring&rdquo; in the legend is the routine kind.</div>
+      <img src="../assets/say-vs-pick-task-strengths.png" alt="Scatter plot of 36 tasks by how strongly SAY and PICK favor each. Creative tasks sit to the right. A pen-price puzzle sits far above the diagonal." style="width:100%;max-width:640px;display:block;margin:0 auto;border-radius:4px">
+    </div>
+
+    <p>The task that stands out is a puzzle about the price of a pen. PICK favors it more than any other task, SAY rates it below average, and Gemma answers it incorrectly when it is the only task on the page.</p>
+
+    <h2>Other findings</h2>
+
+    <ul>
+      <li><strong>Letters are the worst labels.</strong> In the first round, with tasks called A and B, swapping the letters changed the pick in all 120 pairs under one wording. On the practice tasks, PICK agreed with reworded PICK at &minus;0.01 with letters and 0.59 with plain words.</li>
+      <li><strong>Showing solved examples first did not fix picking.</strong> As a comprehension check I put a star on one task and asked which had it. Solved examples raised that from 70% to 95% correct on single prompts, and PICK still agreed with itself at only 0.06.</li>
+      <li><strong>Asked about one task at a time, Gemma never declines.</strong> Given a single task and the choice to do it or skip it, it scored &ldquo;do&rdquo; above &ldquo;skip&rdquo; for all 18 practice tasks under every wording, and did the task in all 54 written answers.</li>
+      <li><strong>The practice result did not carry over.</strong> PICK with word labels was 0.59 on the 18 practice tasks and 0.32 on the 36 final ones, which is the reason for testing on tasks saved for the purpose.</li>
+      <li><strong>Not predicted, so treat as a lead:</strong> SAY was steadier than PICK in every format that shows two tasks, by 0.35 (0.09 to 0.60) on the final tasks.</li>
+    </ul>
+
+    <p>All of this is one 4-billion-parameter model and 36 test tasks. One rule for choosing the label format was amended after the practice run and before any final prompt was built: I dropped a requirement that the label's pull be smaller than the preference, since averaging the four versions already cancels that pull. Nothing here says which answer is the model's real preference, or anything about what the model feels.</p>
+
+    <h2>What to take from this</h2>
+
+    <p>For this model, asking what it prefers gave a steadier answer than watching what it picks from a labeled menu, and neither was reliable from a single prompt. Swap the order, swap the labels, reword the question, and average. Use word labels, not letters. And when a model &ldquo;chooses&rdquo; option A, check what it does when the same option is called B before reading anything into the choice.</p>
+
+  </article>
+
+  <div class="post-foot">
+    <a href="../projects.html#say-vs-pick">project card &rarr;</a>
+    <a href="../writing.html">&larr; all writing</a>
+  </div>
+</main>
+
+<footer>
+  <a href="https://github.com/YashDThapliyal">github</a><span class="sep">&middot;</span><a href="https://linkedin.com/in/yashdthapliyal">linkedin</a><span class="sep">&middot;</span><a href="https://twitter.com/yashdthapliyal">x / twitter</a>
+</footer>
+
+</body>
+</html>
