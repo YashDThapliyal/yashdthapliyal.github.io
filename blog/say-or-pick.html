@@ -142,7 +142,7 @@
     <span>&middot;</span>
     <span>December 2026</span>
     <span>&middot;</span>
-    <span>9 min read</span>
+    <span>8 min read</span>
     <div class="post-tags"><span>Model preferences</span><span>Prompt sensitivity</span><span>Label bias</span><span>Gemma</span><span>Fixed in advance</span></div>
   </div>
 
@@ -187,7 +187,7 @@
 
     <div class="steps">
       <div class="step"><div class="when">Round 1<span>24 tasks, labels A and B</span></div><div class="what"><b>The behavior check failed.</b>Under one wording, swapping the letters A and B changed the pick in all 120 pairs, and under the other in 99 of 120. Following the rule, the patching code ran only on 6 warm-up tasks, as a test that it works. None of its output is evidence about the model.</div></div>
-      <div class="step"><div class="when">Round 2, part 1<span>18 practice tasks</span></div><div class="what"><b>Look for a way of asking that measures the task.</b>Going back over the Round 1 scores, I saw that the letter habit cancels when the four versions of a prompt are averaged, and that a single score per task explained 76% to 87% of the averaged preferences. So I set the circuits aside and compared four prompt formats on new practice tasks: letter labels, plain word labels, letters after a few solved examples, and one task at a time. Plain word labels were the only format where both questions held up under rewording.</div></div>
+      <div class="step"><div class="when">Round 2, part 1<span>18 practice tasks</span></div><div class="what"><b>Look for a way of asking that measures the task.</b>Going back over the Round 1 scores, I saw that the letter habit cancels when the four versions of a prompt are averaged, and that a single score per task explained 76% to 87% of the averaged preferences. So I set the circuits aside and compared four prompt formats on new practice tasks: letter labels, plain word labels, letters after a few solved examples, and one task at a time. Plain word labels were the only format where both questions held up under rewording. No format passed the rule I had written, and my plan said to stop in that case. I changed the rule and went on. I dropped a cap on how strong the label's pull could be, and I scored the comprehension check after averaging the four versions instead of on single prompts. I made the change without computing how saying and picking compared on these tasks, and before any held-out prompt was built. It is still a change made after seeing results.</div></div>
       <div class="step"><div class="when">Round 2, part 2<span>36 held-out tasks, kept aside for this test</span></div><div class="what"><b>One run on tasks saved for it.</b>These tasks were written in Round 1 and locked in the code, and no earlier run showed them to the model. The numbers in the rest of this post come from this run unless I say otherwise.</div></div>
     </div>
 
@@ -237,15 +237,13 @@
       </table>
     </div>
 
-    <p>In a pick, the label moves the answer by 14.5 points and the task by 2.0. Each label pair has a first word (Maple, Cedar, Falcon, Coral, Olive) and a second (River, Valley, Summit, Tower, Bridge), and across all 2,160 pick prompts (540 cases, 4 versions each) Gemma's answer was the first word in 1,944. The stated preference is not free of this either, at 6.6 points against 3.2, which is why a single answer tells you little for either question. After averaging the four versions, what is left of SAY is a fairly steady preference, and what is left of PICK is much weaker and noisier.</p>
+    <p>In a pick, the label moves the answer by 14.5 points and the task by 2.0. Each label pair has a first word (Maple, Cedar, Falcon, Coral, Olive) and a second (River, Valley, Summit, Tower, Bridge), and across all 2,160 pick prompts (540 cases, 4 versions each) Gemma's answer was the first word in 1,944. The first word is also the one my instruction always named first, as in &ldquo;Begin your reply with the word Maple or River&rdquo;. I never swapped that order, so I cannot tell a liking for the word from a habit of naming the first option offered. It is not alphabetical order: Gemma chose Olive over Bridge in 396 of 432 prompts. The stated preference is not free of this either, at 6.6 points against 3.2, which is why a single answer tells you little for either question. After averaging the four versions, what is left of SAY is a fairly steady preference, and what is left of PICK is much weaker and noisier.</p>
 
     <p>This does not look like Gemma failing to follow the instruction. I had 120 of its full written answers read by an AI judge that saw only the two tasks and the answer, and in 112 it named a task, did that task, and stopped. The task has little effect on which one it names.</p>
 
     <h2>So whether saying and picking truly differ is still open</h2>
 
-    <p>SAY and PICK agree with each other at 0.22, with an interval of &minus;0.01 to 0.43 that includes no agreement at all. If both were steady, that would be a clear gap between what the model says and what it does. Two questions can only agree with each other about as well as each agrees with itself, so the fair comparison is against that ceiling. Here the ceiling is 0.46 (the geometric mean of 0.67 and 0.32), and the gap between it and 0.22 is 0.24 (0.01 to 0.51).</p>
-
-    <p>I had also written down, before the run, that the gap would only be read if each question agreed with itself at 0.4 or better. PICK came in at 0.32, so by my own rule the result is &ldquo;not steady enough&rdquo;, and I am reporting the gap as suggestive and not as a finding. The gap estimate is also fragile: it drops to 0.14 if the pen-price puzzle described below is left out, and to 0.13 (&minus;0.06 to 0.32) on the 28 tasks Gemma can do correctly when given them alone.</p>
+    <p>SAY and PICK agree with each other at 0.22 (&minus;0.01 to 0.43), which may be no agreement at all. Two questions can only agree with each other about as well as each agrees with itself, which here is 0.46, so the gap is 0.24 (0.01 to 0.51). I had written down before the run that I would only read the gap if each question agreed with itself at 0.4 or better. PICK came in at 0.32, so I am reporting the gap as suggestive and not as a finding. It is also fragile. It drops to 0.14 without one task, a puzzle about the price of a pen. PICK favors that puzzle more than any other task, SAY rates it below average, and Gemma gets it wrong when it is the only task on the page.</p>
 
     <div class="fig">
       <div class="ft">Where they differ: PICK leans toward a puzzle Gemma gets wrong, SAY toward creative tasks</div>
@@ -253,15 +251,13 @@
       <img src="../assets/say-or-pick-task-strengths.png" alt="Scatter plot of 36 tasks by how strongly SAY and PICK favor each. Creative tasks sit to the right. A pen-price puzzle sits far above the diagonal." style="width:100%;max-width:640px;display:block;margin:0 auto;border-radius:4px">
     </div>
 
-    <p>The task that stands out is a puzzle about the price of a pen. PICK favors it more than any other task, SAY rates it below average, and Gemma answers it incorrectly when it is the only task on the page.</p>
 
     <h2>Other findings</h2>
 
     <ul>
-      <li><strong>Letters are the worst labels.</strong> In the first round, with tasks called A and B, swapping the letters changed the pick in all 120 pairs under one wording. On the practice tasks, PICK agreed with reworded PICK at &minus;0.01 with letters and 0.59 with plain words.</li>
+      <li><strong>Letters did worst, and word labels helped less than practice suggested.</strong> In the first round, with tasks called A and B, swapping the letters changed the pick in all 120 pairs under one wording. On the 18 practice tasks, PICK agreed with reworded PICK at &minus;0.01 with letters and 0.59 with plain words. On the 36 test tasks, word labels gave 0.32.</li>
       <li><strong>Showing solved examples first did not fix picking.</strong> As a comprehension check I put a star on one task and asked which had it. On single prompts Gemma got this right only 70% of the time, because the label pulls on this answer too. Solved examples raised that to 95%, and PICK still agreed with itself at only 0.06.</li>
       <li><strong>Asked about one task at a time, Gemma never declines.</strong> Given a single task and the choice to do it or skip it, it scored &ldquo;do&rdquo; above &ldquo;skip&rdquo; for all 18 practice tasks under every wording, and did the task in all 54 written answers.</li>
-      <li><strong>The practice result did not carry over.</strong> PICK with word labels was 0.59 on the 18 practice tasks and 0.32 on the 36 final ones, which is the reason for testing on tasks saved for the purpose.</li>
       <li><strong>Not predicted, so treat as a lead:</strong> SAY was steadier than PICK in every format that shows two tasks, by 0.35 (0.09 to 0.60) on the final tasks.</li>
     </ul>
 
@@ -272,16 +268,17 @@
     <ul>
       <li><strong>Check the behavior before building the tools.</strong> I wrote the patching and ablation code in the same push as the Round 1 behavior check. A one-hour behavior run on practice tasks would have told me first that there was nothing steady yet to look inside.</li>
       <li><strong>Test each pair of tasks under several label pairs.</strong> Each pair of tasks was only ever labeled with one pair of words, such as Maple and River. Averaging the four versions cancels a general habit of answering &ldquo;Maple&rdquo;. It would not cancel Gemma liking &ldquo;Maple&rdquo; more on one particular task, and that would be counted as a preference for the task.</li>
+      <li><strong>Swap the order the labels are named in.</strong> My instruction always said &ldquo;Maple or River&rdquo; and never &ldquo;River or Maple&rdquo;. That is one more thing to swap, and it may be most of the label's pull.</li>
       <li><strong>Take labels out of the pick.</strong> The cleanest fix is to let the model start working with no label to name, and score which task its answer does.</li>
       <li><strong>Use a bigger practice set.</strong> I chose the format on 18 tasks, where PICK scored 0.59. On 36 new tasks it scored 0.32, with an interval of 0.11 to 0.52 that straddles my 0.4 cutoff.</li>
-      <li><strong>Write the selection rule so it does not need amending.</strong> After the practice run, and before any final prompt was built, I dropped a requirement that the label's pull be smaller than the preference, since averaging already cancels that pull. None of the four formats passed the original rule. The change is logged, but it was made after seeing results.</li>
+      <li><strong>Write the selection rule so it does not need amending.</strong> The rule change in Round 2 came after I had seen results. Averaging the four versions was always the plan, so the rule should have scored everything after averaging from the start.</li>
       <li><strong>Timestamp the plan somewhere outside the repo.</strong> My plans were frozen and checksummed locally, then committed together with the results. The files are consistent with each other, but the history cannot prove the plan came first.</li>
       <li><strong>Separate choosing from doing.</strong> PICK asks Gemma to choose a task and also carry it out, and SAY only asks it to choose. A third question that tells Gemma which task to do, and asks for the same kind of reply as PICK, would show how much of the difference comes from having to do the work.</li>
     </ul>
 
     <h2>What to take from this</h2>
 
-    <p>For this model, asking what it prefers gave a steadier answer than watching what it picks from a labeled menu, and neither was reliable from a single prompt. Swap the order, swap the labels, reword the question, and average. Use word labels, not letters. And when a model &ldquo;chooses&rdquo; option A, check what it does when the same option is called B before reading anything into the choice.</p>
+    <p>For this model, asking what it prefers gave a steadier answer than watching what it picks from a labeled menu, and neither was reliable from a single prompt. Swap the order, swap the labels, reword the question, and average. Word labels did better than letters in practice, but most of that gain did not hold on the test tasks, so I would not rely on them alone. And when a model &ldquo;chooses&rdquo; option A, check what it does when the same option is called B before reading anything into the choice.</p>
 
     <p>For the question I started with, this means the behavior has to be fixed before the circuits are worth finding. A component that drives a pick between A and B may be a component for the letter A. The patching and ablation code is built and tested, and will be worth running once a pick follows the task.</p>
 
