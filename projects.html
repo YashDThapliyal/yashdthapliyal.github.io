@@ -192,16 +192,16 @@
   </details>
 
   <details class="topic" id="model-values">
-    <summary><h2 class="section-title">model values: what do models favor?</h2><span class="t-list"><span>say vs. pick</span><span>asking ai for the greatest thing ever</span></span></summary>
+    <summary><h2 class="section-title">model values: what do models favor?</h2><span class="t-list"><span>say or pick</span><span>asking ai for the greatest thing ever</span></span></summary>
     <div class="t-body">
-    <details class="proj" id="say-vs-pick">
-      <summary><span class="p-why">a model can tell you which task it would prefer, and it can be made to pick one and do it. do those two agree, and is either one stable enough to call a preference?</span><span class="p-name">say vs. pick</span></summary>
+    <details class="proj" id="say-or-pick">
+      <summary><span class="p-why">a model can tell you which task it would prefer, and it can be made to pick one and do it. do those two agree, and is either one stable enough to call a preference?</span><span class="p-name">say or pick</span></summary>
       <div class="p-body">
         <p class="p-kind">study &middot; write-up &middot; open models</p>
-        <p class="p-what">i showed gemma 3 4b pairs of short tasks and asked which it prefers, or told it to choose one and do it. every prompt ran in four versions that swap the order and the labels, each question had three wordings, and the final test ran once on 36 tasks saved for it, with its rules fixed in advance.</p>
-        <p class="r">what gemma says it prefers agrees with itself across rewordings at 0.67; what it picks, at 0.32. in a pick the label outweighs the task about 7 to 1, and in 90% of prompts (1,944 of 2,160) it answered with the same word of the label pair (maple, not river), whichever task wore it.</p>
-        <p class="r">saying and picking agree at 0.22, but picks were too unsteady for the test i fixed in advance to call that a real gap. word labels did better than letters, and one small model on 36 tasks is the whole sample.</p>
-        <p class="links"><a href="blog/say-vs-pick.html">read report</a></p>
+        <p class="p-what">i showed gemma 3 4b pairs of short tasks and asked which it prefers, or told it to choose one and do it. every prompt ran in four versions that swap the order and the labels, each question had three wordings, and the final test ran once on 36 tasks held back for it, with its rules fixed in advance.</p>
+        <p class="r">what gemma says it prefers agrees with itself across rewordings at 0.67, where 1.0 is perfect; what it picks, at 0.32. in a pick, swapping the labels moves the answer about 7 times as much as changing the tasks, and in 90% of prompts (1,944 of 2,160) it answered with the same word of the label pair (maple, not river), whichever task wore it.</p>
+        <p class="r">saying and picking agree at 0.22, and picks were too unsteady to tell whether that gap is real. it began as a search for the circuits behind each answer, which this has to come before. word labels (maple, river) did better than letters (a, b), and one small model on 36 tasks is the whole sample.</p>
+        <p class="links"><a href="blog/say-or-pick.html">read report</a><a href="https://github.com/YashDThapliyal/say-or-pick">code</a></p>
       </div>
     </details>
 
