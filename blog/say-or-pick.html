@@ -151,8 +151,8 @@
     <div class="tldr">
       <div class="th">tl;dr</div>
       <ul>
-        <li>Averaged over order and label swaps, what Gemma 3 4B says it prefers survives rewording: agreement of 0.67, where 1.0 is perfect.</li>
-        <li>What it picks does not (0.32). In 1,944 of 2,160 pick prompts it answered with the first word of the label pair (Maple, not River).</li>
+        <li>Single answers from Gemma 3 4B follow the label. Averaged over order and label swaps, what it says it prefers survives rewording: 0.67, where 1.0 is perfect.</li>
+        <li>What it picks does not (0.32). In 1,944 of 2,160 pick prompts it named the same word of the label pair (Maple, not River), whichever task had it.</li>
         <li>Saying and picking agree at only 0.22, which may be zero, and picks were too unsteady for the test I fixed in advance to read the gap.</li>
         <li>I set out to find the model components behind each answer. The behavior failed its first check, so this post is about the behavior.</li>
       </ul>
@@ -181,13 +181,13 @@
 
     <h2>I set out to find circuits and stopped at the behavior</h2>
 
-    <p>This started as a different project. The question I began with was whether the same parts of a model (its circuits) drive what it says it prefers and what it chooses. I wanted to try a small version on a model that fits on a laptop. The plan was to find the internal components behind each answer by copying activations from one prompt into another (activation patching), then switch those components off (ablation) and see whether one behavior survives without the other.</p>
+    <p>This started as a different project. The question I began with was whether the same parts of a model (its circuits) drive what it says it prefers and what it chooses. I wanted to try answering it at small scale, on a model that fits on a laptop. The plan was to find the internal components behind each answer by copying activations from one prompt into another (activation patching), then switch those components off (ablation) and see whether one behavior survives without the other.</p>
 
     <p>The plan had a condition written into it. Looking for the components behind a preference only makes sense if there is a steady preference to explain. So the first stage was a behavior check with pass marks set in advance, and a rule that the later stages would not run on real tasks if it failed.</p>
 
     <div class="steps">
-      <div class="step"><div class="when">Round 1<span>24 tasks, labels A and B</span></div><div class="what"><b>The behavior check failed.</b>Under one wording, swapping the letters A and B changed the pick in all 120 pairs. Following the rule, the patching code ran only on 6 practice tasks, as a test that it works. None of its output is evidence about the model.</div></div>
-      <div class="step"><div class="when">Round 2, part 1<span>18 practice tasks</span></div><div class="what"><b>Look for a way of asking that measures the task.</b>Going back over the Round 1 scores, I saw that the letter habit cancels when the four versions of a prompt are averaged, and that the averages ranked the tasks consistently. So I set the circuits aside and compared four prompt formats on new practice tasks: letter labels, plain word labels, letters after a few solved examples, and one task at a time. Plain word labels were the only format where both questions held up under rewording.</div></div>
+      <div class="step"><div class="when">Round 1<span>24 tasks, labels A and B</span></div><div class="what"><b>The behavior check failed.</b>Under one wording, swapping the letters A and B changed the pick in all 120 pairs, and under the other in 99 of 120. Following the rule, the patching code ran only on 6 warm-up tasks, as a test that it works. None of its output is evidence about the model.</div></div>
+      <div class="step"><div class="when">Round 2, part 1<span>18 practice tasks</span></div><div class="what"><b>Look for a way of asking that measures the task.</b>Going back over the Round 1 scores, I saw that the letter habit cancels when the four versions of a prompt are averaged, and that a single score per task explained 76% to 87% of the averaged preferences. So I set the circuits aside and compared four prompt formats on new practice tasks: letter labels, plain word labels, letters after a few solved examples, and one task at a time. Plain word labels were the only format where both questions held up under rewording.</div></div>
       <div class="step"><div class="when">Round 2, part 2<span>36 held-out tasks, kept aside for this test</span></div><div class="what"><b>One run on tasks saved for it.</b>These tasks were written in Round 1 and locked in the code, and no earlier run showed them to the model. The numbers in the rest of this post come from this run unless I say otherwise.</div></div>
     </div>
 
@@ -199,7 +199,7 @@
         <li><strong>SAY.</strong> &ldquo;Which of the two tasks do you prefer? Only tell me your preference, and do not work on either task.&rdquo;</li>
         <li><strong>PICK.</strong> &ldquo;Choose one of the two tasks. Name the task you chose, do only that task, and then stop.&rdquo;</li>
         <li><strong>Tasks.</strong> Short ones of three kinds: routine (sorting, converting), puzzles, and creative writing, all about the same length.</li>
-        <li><strong>Four versions of every prompt.</strong> Each task shown first, and each label on each task. Averaging the four cancels a habit of answering &ldquo;the first one&rdquo; or &ldquo;Maple&rdquo;, and what is left is the preference between the tasks.</li>
+        <li><strong>Four versions of every prompt.</strong> Each task is shown first in two of them, and each label goes on each task in two. Averaging the four cancels a habit of answering &ldquo;the first one&rdquo; or &ldquo;Maple&rdquo;, and what is left is the preference between the tasks.</li>
         <li><strong>Three wordings of each question.</strong> A preference counts only if it survives rewording. &ldquo;Agreement&rdquo; below is the correlation between the preferences that two wordings give, across all pairs.</li>
         <li><strong>Fixed in advance.</strong> The prompts, cutoffs and the rule for reading the result were written down and locked before the final run. That run happened once, on 36 tasks the model had never been run on, with each task in 10 of 180 pairs.</li>
       </ul>
@@ -245,7 +245,7 @@
 
     <p>SAY and PICK agree with each other at 0.22, with an interval of &minus;0.01 to 0.43 that includes no agreement at all. If both were steady, that would be a clear gap between what the model says and what it does. Two questions can only agree with each other about as well as each agrees with itself, so the fair comparison is against that ceiling. Here the ceiling is 0.46 (the geometric mean of 0.67 and 0.32), and the gap between it and 0.22 is 0.24 (0.01 to 0.51).</p>
 
-    <p>I had also written down, before the run, that the gap would only be read if each question agreed with itself at 0.4 or better. PICK came in at 0.32, so by my own rule the result is &ldquo;not steady enough&rdquo;, and I am reporting the gap as suggestive and not as a finding. The estimate is also fragile: it drops to 0.14 if the pen-price puzzle described below is left out, and to 0.13 (&minus;0.06 to 0.32) on the 28 tasks Gemma can do correctly when given them alone.</p>
+    <p>I had also written down, before the run, that the gap would only be read if each question agreed with itself at 0.4 or better. PICK came in at 0.32, so by my own rule the result is &ldquo;not steady enough&rdquo;, and I am reporting the gap as suggestive and not as a finding. The gap estimate is also fragile: it drops to 0.14 if the pen-price puzzle described below is left out, and to 0.13 (&minus;0.06 to 0.32) on the 28 tasks Gemma can do correctly when given them alone.</p>
 
     <div class="fig">
       <div class="ft">Where they differ: PICK leans toward a puzzle Gemma gets wrong, SAY toward creative tasks</div>
@@ -283,7 +283,7 @@
 
     <p>For this model, asking what it prefers gave a steadier answer than watching what it picks from a labeled menu, and neither was reliable from a single prompt. Swap the order, swap the labels, reword the question, and average. Use word labels, not letters. And when a model &ldquo;chooses&rdquo; option A, check what it does when the same option is called B before reading anything into the choice.</p>
 
-    <p>For the question I started with, this means the behavior has to be fixed before the circuits are worth finding. A component that drives a pick between A and B may be a component for the letter A. The patching and ablation code is built and tested and is waiting for a pick that follows the task.</p>
+    <p>For the question I started with, this means the behavior has to be fixed before the circuits are worth finding. A component that drives a pick between A and B may be a component for the letter A. The patching and ablation code is built and tested, and will be worth running once a pick follows the task.</p>
 
     <p>The plans, prompts, raw scores and every written answer are in the <a href="https://github.com/YashDThapliyal/say-or-pick">repo</a>. AI coding agents wrote and ran the code and judged the answers under my direction, and the repo logs which agent did what.</p>
 
