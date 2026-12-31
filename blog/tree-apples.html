@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>I Got Tree Apples | Yash Thapliyal</title>
+<meta name="description" content="Speech models sometimes write the word that makes sense instead of the word that was said. I fine-tuned Qwen2.5-Omni-3B on 54 minutes of targeted synthetic speech. In misleading sentences it never trained on, it went from keeping the spoken word in 76 of 132 clips to 116.">
+<meta name="author" content="Yash Thapliyal">
+<link rel="canonical" href="https://yashdthapliyal.com/blog/tree-apples.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="I Got Tree Apples | Yash Thapliyal">
+<meta property="og:description" content="A speech model wrote the sensible word instead of the spoken one. 54 minutes of targeted synthetic speech took it from 76 of 132 misleading clips right to 116.">
+<meta property="og:url" content="https://yashdthapliyal.com/blog/tree-apples.html">
+<meta property="og:site_name" content="Yash Thapliyal">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://yashdthapliyal.com/assets/og-home.jpg">
+<meta property="article:published_time" content="2026-12-30">
+<meta property="article:author" content="https://yashdthapliyal.com/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@yashdthapliyal">
+<meta name="twitter:creator" content="@yashdthapliyal">
+<meta name="twitter:title" content="The audio said &quot;tree apples&quot;. The model wrote &quot;three apples&quot;.">
+<meta name="twitter:description" content="A speech model wrote the sensible word instead of the spoken one. 54 minutes of targeted synthetic speech took it from 76 of 132 misleading clips right to 116.">
+<meta name="twitter:image" content="https://yashdthapliyal.com/assets/og-home.jpg">
+
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "@id": "https://yashdthapliyal.com/blog/tree-apples.html#article",
+  "headline": "I Got Tree Apples",
+  "description": "Speech models sometimes write the word that makes sense instead of the word that was said. I fine-tuned Qwen2.5-Omni-3B on 54 minutes of targeted synthetic speech. In misleading sentences it never trained on, it went from keeping the spoken word in 76 of 132 clips to 116.",
+  "url": "https://yashdthapliyal.com/blog/tree-apples.html",
+  "mainEntityOfPage": { "@type": "WebPage", "@id": "https://yashdthapliyal.com/blog/tree-apples.html" },
+  "datePublished": "2026-12-30",
+  "inLanguage": "en",
+  "keywords": ["Speech Recognition", "Synthetic Data", "Fine-tuning", "LoRA", "Qwen2.5-Omni", "Evaluation"],
+  "author": { "@type": "Person", "@id": "https://yashdthapliyal.com/#person", "name": "Yash Thapliyal", "url": "https://yashdthapliyal.com/" },
+  "publisher": { "@type": "Person", "@id": "https://yashdthapliyal.com/#person", "name": "Yash Thapliyal", "url": "https://yashdthapliyal.com/" },
+  "isPartOf": { "@type": "WebSite", "@id": "https://yashdthapliyal.com/#website", "name": "Yash Thapliyal", "url": "https://yashdthapliyal.com/" }
+}
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../post.css">
+<script src="../theme.js"></script>
+
+<style>
+  /* one accent for the post (the word the model changed); everything else is neutral */
+  :root { --flag: #A8402F; --track: #EDEDED; --bar: #6F7782; --bar-soft: #B9BEC4; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --flag: #DE7A66; --track: #3A3A34; --bar: #9AA3AD; --bar-soft: #5C636B; } }
+  :root[data-theme="dark"] { --flag: #DE7A66; --track: #3A3A34; --bar: #9AA3AD; --bar-soft: #5C636B; }
+
+  article table { border-collapse: collapse; width: 100%; font-size: 15px; margin-bottom: 8px; }
+  article th, article td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+  article td.n, article th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  article th { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.04em; color: var(--text-dim); font-weight: 500; border-bottom: 2px solid var(--text-mid); }
+  article td.mono { font-family: var(--mono); font-size: 13.5px; }
+  .tbl-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-bottom: 8px; }
+  article p.caption { font-size: 14px; color: var(--text-dim); line-height: 1.5; margin-bottom: 26px; }
+  .fig { border-top: 2px solid var(--text-strong); border-bottom: 1px solid var(--border); padding: 14px 0 12px; margin: 10px 0 26px; }
+  .fig .ft { font-size: 16px; font-weight: 700; color: var(--text-strong); margin-bottom: 2px; }
+  .fig .fs { font-size: 14px; color: var(--text-dim); margin-bottom: 12px; line-height: 1.45; }
+  .w { color: var(--flag); font-weight: 600; }
+
+  .tldr { border: 1px solid var(--border); border-radius: 6px; background: var(--surface); padding: 14px 18px 4px; margin: 0 0 34px; }
+  .tldr .th { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 8px; }
+  .tldr ul { padding-left: 20px; margin-bottom: 10px; }
+  .tldr li { font-size: 16.5px; line-height: 1.55; margin-bottom: 8px; }
+  .ex { display: grid; grid-template-columns: 150px 1fr; gap: 8px 14px; align-items: baseline; }
+  .ex .who { font-family: var(--mono); font-size: 12px; color: var(--text-dim); }
+  .ex .txt { font-size: 17px; color: var(--text-strong); }
+
+  /* architecture diagram */
+  .dg-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .dg { display: block; width: 100%; height: auto; }
+  .dg .box { fill: var(--surface); stroke: var(--text-mid); stroke-width: 1; }
+  .dg .grp { fill: none; stroke: var(--text-dim); stroke-width: 1; }
+  .dg .off { fill: none; stroke: var(--text-dim); stroke-width: 1; stroke-dasharray: 4 3; }
+  .dg .ln { stroke: var(--text-mid); stroke-width: 1.2; fill: none; }
+  .dg .side { stroke: var(--text-dim); stroke-width: 1.2; fill: none; stroke-dasharray: 4 3; }
+  .dg .ah { fill: var(--text-mid); }
+  .dg text { font-family: var(--mono); fill: var(--text-dim); font-size: 10.5px; }
+  .dg .t { fill: var(--text-strong); font-size: 12px; font-weight: 600; }
+  .dg .acc { fill: var(--flag); font-weight: 600; }
+
+  /* bars: base in a soft tone, fine-tuned in the main tone */
+  .bars { display: grid; gap: 8px; margin: 4px 0 6px; }
+  .bar-row { display: grid; grid-template-columns: 150px 1fr 70px; gap: 12px; align-items: center; }
+  .bar-lab { font-family: var(--mono); font-size: 12px; color: var(--text-strong); }
+  .bar-track { height: 10px; background: var(--track); border-radius: 2px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--bar); }
+  .bar-fill.base { background: var(--bar-soft); }
+  .bar-val { font-family: var(--mono); font-size: 12px; color: var(--text-mid); text-align: right; font-variant-numeric: tabular-nums; }
+  .sub-h { font-family: var(--mono); font-size: 11.5px; color: var(--text-dim); margin: 10px 0 6px; }
+
+  .thanks { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--rule); font-style: italic; color: var(--text-mid); }
+
+  @media (max-width: 768px) {
+    article table { font-size: 13.5px; }
+    article th, article td { padding: 7px 8px; }
+    .bar-row { grid-template-columns: 112px 1fr 60px; gap: 8px; }
+    .tldr li { font-size: 16px; }
+    .dg { min-width: 560px; }
+    .ex { grid-template-columns: 104px 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="name" href="../index.html">yash thapliyal</a>
+  <nav>
+    <a href="../projects.html">projects</a>
+    <a href="../writing.html" aria-current="page">writing</a>
+    <button class="theme" id="theme" type="button" aria-label="Toggle dark mode">◐</button>
+  </nav>
+</header>
+
+<main>
+  <div class="post-kind">Research note</div>
+  <h1>I Got Tree Apples</h1>
+  <p class="post-sub">A speech model kept writing the word that made sense instead of the word that was spoken. 54 minutes of targeted synthetic speech took it from keeping the spoken word in 76 of 132 misleading clips to 116.</p>
+  <div class="post-meta">
+    <span>Yash Thapliyal</span>
+    <span>&middot;</span>
+    <span>December 2026</span>
+    <span>&middot;</span>
+    <span>7 min read</span>
+    <div class="post-tags"><span>Speech</span><span>Synthetic Data</span><span>Fine-tuning</span><span>Evaluation</span></div>
+  </div>
+
+  <article>
+
+    <div class="tldr">
+      <div class="th">tl;dr</div>
+      <ul>
+        <li>In sentences built to pull it toward the wrong word, base Qwen2.5-Omni-3B kept the spoken word in 76 of 132 clips.</li>
+        <li>After fine-tuning on 54 minutes of targeted synthetic speech, it kept 116 of 132, in sentences it never trained on.</li>
+        <li>It did not start preferring odd words: where the spoken word was the sensible one, it kept 64 of 66, up from 60.</li>
+        <li>The 13 word pairs I left out of training, which base Qwen never swapped, did not change: zero swaps before and after.</li>
+      </ul>
+    </div>
+
+    <p>The first test sentence in this project was &ldquo;I got <strong>tree</strong> apples.&rdquo; I had a text-to-speech voice read it and gave the clip to three speech models. Two got it right. The third, OpenAI's gpt-4o-mini-transcribe, wrote &ldquo;I got <span class="w">three</span> apples.&rdquo; Tree and three differ by one sound, and &ldquo;three apples&rdquo; is the likelier sentence, so the model wrote the sentence it expected.</p>
+
+    <p>Most of the time that's a feature: it's how speech recognition copes with mumbling and noise. It's the wrong behavior when the unusual word is the point: a language learner mispronouncing something, a patient with a speech disorder, a name. Then you want the transcript to say what was said, even when it sounds wrong.</p>
+
+    <p><a href="https://huggingface.co/Qwen/Qwen2.5-Omni-3B">Qwen2.5-Omni-3B</a>, the open model I wanted to fine-tune, was one of the two that got the apples clip right. It got this one wrong:</p>
+
+    <div class="fig">
+      <div class="ft">One clip, before and after fine-tuning</div>
+      <div class="fs">The fine-tuned model never trained on this sentence.</div>
+      <div class="ex">
+        <div class="who">audio said</div><div class="txt">The water will <strong>rice</strong> by morning.</div>
+        <div class="who">base Qwen</div><div class="txt">the water will <span class="w">rise</span> by morning</div>
+        <div class="who">fine-tuned</div><div class="txt">The water will <strong>rice</strong> by morning.</div>
+      </div>
+    </div>
+
+    <p>Base Qwen wrote &ldquo;rise&rdquo; in all three voices I tried. After fine-tuning it wrote &ldquo;rice&rdquo; in all three. I picked rice/rise because it moved the most: on its 12 misleading test clips (4 sentences, 3 voices), the model went from keeping the spoken word once to keeping it 12 times. Across all 11 word pairs I trained on, it went from 76 of 132 to 116.</p>
+
+    <h2>How I ran it</h2>
+
+    <p>Every clip is a sentence built around a <strong>minimal pair</strong>: two words one sound apart, like tree/three, rice/rise or pen/pin. All the audio comes from <a href="https://github.com/rhasspy/piper">Piper</a>, an open-source text-to-speech system, so I know which word is in each clip. With a human recording I couldn't be sure the speaker didn't say something closer to &ldquo;three.&rdquo; The model gets the clip and an instruction to transcribe it exactly. I score two things. <strong>Kept</strong>: the transcript contains the spoken word. <strong>Swapped</strong>: it contains the other word of the pair. A transcript can be neither.</p>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Sentence type</th><th>Example</th><th>What it tests</th></tr></thead>
+        <tbody>
+          <tr><td>misleading</td><td>&ldquo;I got tree apples.&rdquo;</td><td>The sentence pulls toward the other word. The main test.</td></tr>
+          <tr><td>supportive</td><td>&ldquo;The tree had green leaves.&rdquo;</td><td>The sentence agrees with the spoken word.</td></tr>
+          <tr><td>neutral</td><td>&ldquo;Please write tree.&rdquo;</td><td>Little pull either way.</td></tr>
+          <tr><td>isolated</td><td>&ldquo;tree&rdquo;</td><td>The word alone.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>Finding sentences Qwen gets wrong took three tries. On 10 hand-written sentences it kept every word. On 100 sentences built from word pairs I pulled out of a pronouncing dictionary it kept 69, but only 1 of the misses was a swap to the other word. The rest were ordinary mishearings, like &ldquo;tin&rdquo; written as &ldquo;10&rdquo;. So I built a probe instead: 24 pairs, 12 sentences each. Swaps showed up in <strong>11 pairs</strong> and in none of the other 13.</p>
+
+    <p>I wrote new sentences for those 11 pairs, in both directions (tree heard as three, three heard as tree), and had three Piper voices read each one. That made <strong>1,452 training clips</strong>, 54 minutes of audio, plus 264 development clips, my main test set, which share no sentence with training. I trained a LoRA adapter, a small add-on to the model's weights (rank 8, 82 MB), for 3 passes over the data on a Colab A100. The answer for each clip is the literal transcript; the model is never told which word is the target.</p>
+
+    <p>Getting Qwen2.5-Omni to train took some digging. It is two models: a &ldquo;thinker&rdquo; that takes in audio and text, and a &ldquo;talker&rdquo; that produces speech. The wrapper around both can't be trained as one piece, so I trained the thinker directly. The usual LoRA setup for a text model drops the audio inputs, so I used the more generic wrapper in the PEFT library, which passes them through. Before the real run I trained on 8 clips until the model memorized them, to confirm the adapter was attached and learning.</p>
+
+    <div class="fig">
+      <div class="ft">Only the thinker is trained, and it never sees which word is the target</div>
+      <div class="fs">The adapter adds LoRA weights to the thinker's audio encoder and its language model. The talker, which produces speech, is not used. Qwen's reply here is the base model's.</div>
+      <div class="dg-wrap">
+        <svg class="dg" viewBox="0 0 640 384" role="img" aria-labelledby="dgTitle dgDesc">
+          <title id="dgTitle">How a clip is made, transcribed and scored</title>
+          <desc id="dgDesc">A sentence built around a minimal pair is read by Piper text-to-speech into an audio clip. Inside Qwen2.5-Omni-3B, the thinker's audio encoder turns the clip into features and its language model, given an exact-transcription instruction, writes the transcript. LoRA weights are added to both parts of the thinker. The talker is not used. A scorer compares the transcript with the spoken word and its pair, which the model never receives.</desc>
+          <defs>
+            <marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L8,4 L0,8 z"/></marker>
+          </defs>
+
+          <rect class="box" x="4" y="10" width="200" height="62" rx="4"/>
+          <text class="t" x="16" y="30">Sentence</text>
+          <text x="16" y="46">&ldquo;The water will rice</text>
+          <text x="16" y="60">by morning.&rdquo;</text>
+
+          <rect class="box" x="225" y="10" width="190" height="62" rx="4"/>
+          <text class="t" x="237" y="30">Piper text-to-speech</text>
+          <text x="237" y="46">3 voices</text>
+
+          <rect class="box" x="436" y="10" width="200" height="62" rx="4"/>
+          <text class="t" x="448" y="30">Audio clip</text>
+          <text x="448" y="46">all the model hears</text>
+
+          <path class="ln" d="M206 41 H223" marker-end="url(#ah)"/>
+          <path class="ln" d="M417 41 H434" marker-end="url(#ah)"/>
+
+          <rect class="grp" x="150" y="112" width="486" height="150" rx="6"/>
+          <text class="t" x="624" y="130" text-anchor="end">Qwen2.5-Omni-3B</text>
+
+          <rect class="grp" x="162" y="140" width="350" height="110" rx="4"/>
+          <text class="t" x="500" y="158" text-anchor="end">Thinker</text>
+
+          <rect class="box" x="174" y="168" width="150" height="70" rx="4"/>
+          <text class="t" x="186" y="188">Audio encoder</text>
+          <text x="186" y="204">sound &rarr; features</text>
+          <text class="acc" x="186" y="226">+ LoRA (trained)</text>
+
+          <rect class="box" x="350" y="168" width="150" height="70" rx="4"/>
+          <text class="t" x="362" y="188">Language model</text>
+          <text x="362" y="204">writes the text</text>
+          <text class="acc" x="362" y="226">+ LoRA (trained)</text>
+
+          <rect class="off" x="524" y="140" width="100" height="110" rx="4"/>
+          <text class="t" x="536" y="160">Talker</text>
+          <text x="536" y="178">text &rarr; speech</text>
+          <text x="536" y="194">not used</text>
+
+          <path class="ln" d="M470 72 V92 H249 V166" marker-end="url(#ah)"/>
+          <path class="ln" d="M326 203 H348" marker-end="url(#ah)"/>
+
+          <rect class="box" x="150" y="290" width="180" height="58" rx="4"/>
+          <text class="t" x="162" y="310">Instruction</text>
+          <text x="162" y="326">transcribe exactly as</text>
+          <text x="162" y="340">spoken, do not correct</text>
+
+          <rect class="box" x="350" y="290" width="190" height="58" rx="4"/>
+          <text class="t" x="362" y="310">Transcript</text>
+          <text x="362" y="326">&ldquo;the water will rise</text>
+          <text x="362" y="340">by morning&rdquo;</text>
+
+          <rect class="box" x="560" y="290" width="76" height="58" rx="4"/>
+          <text class="t" x="570" y="310">Scorer</text>
+          <text x="570" y="326">kept or</text>
+          <text x="570" y="340">swapped?</text>
+
+          <path class="ln" d="M240 290 V274 H390 V240" marker-end="url(#ah)"/>
+          <path class="ln" d="M450 238 V288" marker-end="url(#ah)"/>
+          <path class="ln" d="M542 319 H558" marker-end="url(#ah)"/>
+
+          <path class="side" d="M24 72 V374 H598 V350" marker-end="url(#ah)"/>
+          <text x="36" y="366">the spoken word and its pair go only to the scorer</text>
+        </svg>
+      </div>
+    </div>
+
+    <p>I tested one model, on synthetic speech only. There are no human recordings here.</p>
+
+    <h2>It kept the spoken word in new sentences about the pairs it trained on</h2>
+
+    <p>I tested on three sets that contain no training sentence: the development set, and two smaller probes I built before training. One probe covers the five pairs base Qwen swapped most. The other has two pairs read by three voices.</p>
+
+    <div class="fig">
+      <div class="ft">Fine-tuned Qwen kept the spoken word in 116 of 132 misleading clips, up from 76</div>
+      <div class="fs">Clips where the transcript kept the spoken word. Misleading sentences only, none of them in training. Lighter bar: base Qwen. Darker bar: after fine-tuning.</div>
+      <div class="sub-h">development set (11 pairs, 3 voices)</div>
+      <div class="bars">
+        <div class="bar-row"><div class="bar-lab">base</div><div class="bar-track"><div class="bar-fill base" style="width:57.6%"></div></div><div class="bar-val">76 / 132</div></div>
+        <div class="bar-row"><div class="bar-lab">fine-tuned</div><div class="bar-track"><div class="bar-fill" style="width:87.9%"></div></div><div class="bar-val">116 / 132</div></div>
+      </div>
+      <div class="sub-h">focused probe (the 5 worst pairs)</div>
+      <div class="bars">
+        <div class="bar-row"><div class="bar-lab">base</div><div class="bar-track"><div class="bar-fill base" style="width:26.7%"></div></div><div class="bar-val">8 / 30</div></div>
+        <div class="bar-row"><div class="bar-lab">fine-tuned</div><div class="bar-track"><div class="bar-fill" style="width:70.0%"></div></div><div class="bar-val">21 / 30</div></div>
+      </div>
+      <div class="sub-h">three-voice probe (cab/cap and pen/pin)</div>
+      <div class="bars">
+        <div class="bar-row"><div class="bar-lab">base</div><div class="bar-track"><div class="bar-fill base" style="width:69.4%"></div></div><div class="bar-val">25 / 36</div></div>
+        <div class="bar-row"><div class="bar-lab">fine-tuned</div><div class="bar-track"><div class="bar-fill" style="width:94.4%"></div></div><div class="bar-val">34 / 36</div></div>
+      </div>
+    </div>
+
+    <p>On the development set's misleading clips, swaps to the other word fell from 37 of 132 to 10. Both probes moved the same way. The swaps that remain sit in a few pairs: across all 264 development clips there are 15, and leaf/leave and cab/cap account for 9 of them.</p>
+
+    <h3>The number I took back</h3>
+
+    <p>My first report said word error rate (the share of words a transcript gets wrong) fell from 23% to 2% on the development set. Then I read the transcripts. In 70 of the 264 clips, base Qwen had dropped part of the sentence: asked to transcribe &ldquo;Please spell tin&rdquo;, it wrote &ldquo;ten&rdquo;. Fine-tuning taught it to write the whole sentence, and that accounts for most of the drop. On the 194 clips where base Qwen wrote every word, error went from 6% to 2%. So I report kept and swapped, which look only at the word in question.</p>
+
+    <h2>It did not start preferring the odd word</h2>
+
+    <p>A model could ace the misleading sentences by always writing whichever word makes less sense. The check is the supportive sentences, where the spoken word is also the sensible one (&ldquo;I made rice for supper&rdquo;). If the model had flipped its habit, these would break.</p>
+
+    <div class="fig">
+      <div class="ft">Sentences where the spoken word made sense stayed right</div>
+      <div class="fs">Clips where the transcript kept the spoken word, development set, by sentence type.</div>
+      <div class="sub-h">misleading</div>
+      <div class="bars">
+        <div class="bar-row"><div class="bar-lab">base</div><div class="bar-track"><div class="bar-fill base" style="width:57.6%"></div></div><div class="bar-val">76 / 132</div></div>
+        <div class="bar-row"><div class="bar-lab">fine-tuned</div><div class="bar-track"><div class="bar-fill" style="width:87.9%"></div></div><div class="bar-val">116 / 132</div></div>
+      </div>
+      <div class="sub-h">neutral</div>
+      <div class="bars">
+        <div class="bar-row"><div class="bar-lab">base</div><div class="bar-track"><div class="bar-fill base" style="width:81.8%"></div></div><div class="bar-val">54 / 66</div></div>
+        <div class="bar-row"><div class="bar-lab">fine-tuned</div><div class="bar-track"><div class="bar-fill" style="width:93.9%"></div></div><div class="bar-val">62 / 66</div></div>
+      </div>
+      <div class="sub-h">supportive</div>
+      <div class="bars">
+        <div class="bar-row"><div class="bar-lab">base</div><div class="bar-track"><div class="bar-fill base" style="width:90.9%"></div></div><div class="bar-val">60 / 66</div></div>
+        <div class="bar-row"><div class="bar-lab">fine-tuned</div><div class="bar-track"><div class="bar-fill" style="width:97.0%"></div></div><div class="bar-val">64 / 66</div></div>
+      </div>
+    </div>
+
+    <p>Supportive sentences went from 60 of 66 to 64. Over all 264 development clips, fine-tuning fixed 55 where base Qwen had missed the spoken word and broke 3 where it had kept it.</p>
+
+    <h2>The 13 pairs it never trained on did not move</h2>
+
+    <p>The 24-pair probe has 13 pairs I left out of training because base Qwen never swapped them. That lets me ask what fine-tuning on 11 pairs did to the rest.</p>
+
+    <div class="fig">
+      <div class="ft">Trained pairs improved; untrained pairs stayed where they were</div>
+      <div class="fs">Clips where the transcript kept the spoken word. Misleading sentences in the 24-pair probe. Swaps to the other word: 25 to 6 on trained pairs, 0 to 0 on untrained pairs.</div>
+      <div class="sub-h">11 trained pairs</div>
+      <div class="bars">
+        <div class="bar-row"><div class="bar-lab">base</div><div class="bar-track"><div class="bar-fill base" style="width:59.1%"></div></div><div class="bar-val">39 / 66</div></div>
+        <div class="bar-row"><div class="bar-lab">fine-tuned</div><div class="bar-track"><div class="bar-fill" style="width:90.9%"></div></div><div class="bar-val">60 / 66</div></div>
+      </div>
+      <div class="sub-h">13 untrained pairs</div>
+      <div class="bars">
+        <div class="bar-row"><div class="bar-lab">base</div><div class="bar-track"><div class="bar-fill base" style="width:93.6%"></div></div><div class="bar-val">73 / 78</div></div>
+        <div class="bar-row"><div class="bar-lab">fine-tuned</div><div class="bar-track"><div class="bar-fill" style="width:89.7%"></div></div><div class="bar-val">70 / 78</div></div>
+      </div>
+    </div>
+
+    <p>The figure shows misleading sentences. Over all 156 clips of the untrained pairs, in every sentence type, kept went from 129 to 123: 12 clips went from right to wrong and 6 the other way. Half of those 12 are a different spelling of the same sound: &ldquo;the children <span class="w">prey</span> outside&rdquo; for pray, &ldquo;switch on the <span class="w">write</span>&rdquo; for right, &ldquo;<span class="w">pair</span>&rdquo; for pear. My scorer counts those as misses, though the audio is identical. The other half are real mishearings, such as &ldquo;<span class="w">Vote</span> children were ready&rdquo; for boat.</p>
+
+    <h2>Other findings</h2>
+
+    <ul>
+      <li>The swap runs both ways. Base Qwen also wrote &ldquo;The <span class="w">rice</span> needed more salt&rdquo; when the audio said rise, so it goes with whichever word fits the sentence.</li>
+      <li>Pin heard as pen and cab heard as cap were much more common in some Piper voices than others, which is why training used three voices.</li>
+      <li>A word on its own is hard. With no sentence around it, Qwen kept the spoken word in 11 of 48 probe clips before fine-tuning and 18 after.</li>
+      <li>One swap was the voice's fault. All three models heard &ldquo;actor&rdquo; as &ldquo;after&rdquo; in the same clip. When I listened, the /k/ was soft, so I threw that clip out.</li>
+      <li>69 of the probe's 288 clips reuse a simple training sentence such as &ldquo;Please write tree.&rdquo; None of them are misleading sentences, so the misleading-sentence bars above leave them out.</li>
+    </ul>
+
+    <h2>Limits</h2>
+
+    <ul>
+      <li>All of the audio is synthetic, from three Piper voices. Some of the gain may be the model adapting to Piper.</li>
+      <li>I held out no pair that base Qwen swaps, so I can't say whether the training carries over to a new one.</li>
+      <li>This is one training run, with no comparison against the same amount of untargeted audio.</li>
+    </ul>
+
+    <h2>What to take from this</h2>
+
+    <p>If a speech model keeps &ldquo;fixing&rdquo; particular words, this recipe worked here: probe for the pairs it swaps, synthesize under an hour of speech aimed at them, and train a small adapter. Next I want to hold out several pairs that base Qwen does swap, train on the rest, and see whether the held-out pairs improve. After that comes a small set of human recordings of the same misleading sentences.</p>
+
+    <p class="thanks">I would like to thank the Berkeley Speech Group, Chenxu Guo and Jiachen Lian for their guidance throughout this project.</p>
+
+  </article>
+
+  <div class="post-foot">
+    <a href="../writing.html">&larr; all writing</a>
+  </div>
+</main>
+
+<footer>
+  <a href="https://github.com/YashDThapliyal">github</a><span class="sep">&middot;</span><a href="https://linkedin.com/in/yashdthapliyal">linkedin</a><span class="sep">&middot;</span><a href="https://twitter.com/yashdthapliyal">x / twitter</a>
+</footer>
+
+</body>
+</html>
