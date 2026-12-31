@@ -189,4 +189,25 @@ main.wide .topic .section-title { margin: 0; }
   .t-body { margin-left: 0; }
 }
 
+/* writing: ascii bookshelf drawn by bookshelf.js. the plain .entry list shows instead
+   on screens too narrow for it, and when javascript is off */
+.shelf-hint, .case { display: none; }
+@media (min-width: 1020px) {
+  main.has-shelf { max-width: 990px; padding-top: 44px; }
+  main.has-shelf .entry { display: none; }
+  main.has-shelf .shelf-hint { display: block; font: var(--fs-meta)/1.6 var(--mono); color: var(--dim); margin: -28px 0 24px; }
+  main.has-shelf .case { display: block; font: 13px/16px var(--mono); white-space: pre; color: var(--dim); }
+}
+.case .bk { color: var(--mid); }
+.case .koi { color: var(--koi-orange); }
+.case a { color: var(--text); border: 0; font-weight: 500; }
+.case a.on, .case .bk.on { color: var(--link); }
+.case [data-href], .case [data-decor="bowl"] { cursor: pointer; }
+.case .decor { animation: shelf-breathe 5s ease-in-out infinite; font-weight: 600; }
+.case .decor.bk { color: var(--text); }
+.case .decor.d1 { animation-delay: -1.7s; }
+.case .decor.d2 { animation-delay: -3.1s; }
+@keyframes shelf-breathe { 0%, 100% { opacity: .6; } 50% { opacity: .95; } }
+@media (prefers-reduced-motion: reduce) { .case .decor { animation: none; opacity: 1; } }
+
 @media print { body::after { display: none; } .proj > summary::before { display: none; } .fig, .scope, .tbl-wrap { break-inside: avoid; } }
