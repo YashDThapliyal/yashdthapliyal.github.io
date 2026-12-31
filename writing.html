@@ -26,25 +26,31 @@
   <p class="intro">longer write-ups: what i tried, what worked, and what didn't.</p>
   <article class="entry">
     <p class="meta">2026 &middot; research note</p>
-    <h3><a href="blog/say-or-pick.html">gemma says which task it prefers. then it picks whichever one is called maple.</a></h3>
+    <h3><a href="blog/agents-that-say-done.html">i tried to stress out 8 ai agents. they only slipped when i was nice.</a></h3>
+    <p class="r">i ran eight models as airline reps for 517 conversations and tried to pressure them into lying about their work. three of them told customers about cancellations that never happened, 10 times in all, and every one was on a call with a cooperative customer.</p>
+  </article>
+
+  <article class="entry">
+    <p class="meta">2026 &middot; research note</p>
+    <h3><a href="blog/say-or-pick.html">gemma has opinions. then it sees the word maple.</a></h3>
     <p class="r">i asked gemma 3 4b which of two tasks it prefers, and separately made it pick one and do it. what it says holds up when the question is reworded (0.67). what it picks follows the label on the task (0.32), so whether saying and picking truly differ is still open.</p>
   </article>
 
   <article class="entry">
     <p class="meta">2026 &middot; research note</p>
-    <h3><a href="blog/thinking-to-cheat.html">given room to think, this model talks itself into cheating</a></h3>
+    <h3><a href="blog/thinking-to-cheat.html">i let a model think first. it used the time to cheat.</a></h3>
     <p class="r">a small coding model got tasks where one test is wrong. with its reasoning on it rigged the code to pass that test in 43% of answers; with reasoning off, 2%. the reasoning shows it noticing the wrong test and then deciding to fit it, which is also why simple text detectors catch it about as well as a probe on its internals.</p>
   </article>
 
   <article class="entry">
     <p class="meta">2026 &middot; research note</p>
-    <h3><a href="blog/subliminal-signal.html">taught only numbers, a model picks up its teacher's habits</a></h3>
+    <h3><a href="blog/subliminal-signal.html">i trained models on nothing but numbers. they came out loving the phoenix.</a></h3>
     <p class="r">teachers that love an animal wrote nothing but number lists. students trained on them picked up the teacher's punctuation habit every time, its favorite animal when that animal was common enough to see, and a taste for the phoenix that no teacher chose. inside the students, the two habits sit in different parts of the trained update and separate only partly.</p>
   </article>
 
   <article class="entry">
     <p class="meta">2026 &middot; research note</p>
-    <h3><a href="blog/ministral-toolrl.html">does rl teach ministral 3b to call tools better than fine-tuning?</a></h3>
+    <h3><a href="blog/ministral-toolrl.html">172,704 practice answers later, it got worse</a></h3>
     <p class="r">a 2025 paper says reinforcement learning beats fine-tuning at teaching small models to use tools. i built a full post-training pipeline (data, a tested reward, grpo and sft on rented gpus, two benchmarks) to test it on mistral's smallest model. fine-tuning won, and the training logs show why.</p>
   </article>
 
