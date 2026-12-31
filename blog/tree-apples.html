@@ -366,11 +366,14 @@
 
     <p>If a speech model keeps &ldquo;fixing&rdquo; particular words, this recipe worked here: probe for the pairs it swaps, synthesize under an hour of speech aimed at them, and train a small adapter. Next I want to hold out several pairs that base Qwen does swap, train on the rest, and see whether the held-out pairs improve. After that comes a small set of human recordings of the same misleading sentences.</p>
 
+    <p>The code, the sentence lists, the result files and the scorer are <a href="https://github.com/YashDThapliyal/minimal-pair-speech-sft">on GitHub</a>. All of the audio can be regenerated from the sentence lists with the scripts there.</p>
+
     <p class="thanks">I would like to thank the Berkeley Speech Group, Chenxu Guo and Jiachen Lian for their guidance throughout this project.</p>
 
   </article>
 
   <div class="post-foot">
+    <a href="https://github.com/YashDThapliyal/minimal-pair-speech-sft">code on github &rarr;</a>
     <a href="../writing.html">&larr; all writing</a>
   </div>
 </main>
