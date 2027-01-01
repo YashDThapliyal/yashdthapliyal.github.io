@@ -131,8 +131,18 @@
   </details>
 
   <details class="topic" id="learning-on-its-own">
-    <summary><h2 class="section-title">reinforcement learning: what does an agent learn on its own?</h2><span class="t-list"><span>gradient doomscent</span></span></summary>
+    <summary><h2 class="section-title">reinforcement learning: what does an agent learn on its own?</h2><span class="t-list"><span>clustergym</span><span>gradient doomscent</span></span></summary>
     <div class="t-body">
+    <details class="proj" id="clustergym">
+      <summary><span class="p-why">a training job is running slow on a gpu cluster and nothing says why. can an agent work out what broke and decide whether fixing it is worth the cost?</span><span class="p-name">clustergym</span></summary>
+      <div class="p-body">
+        <p class="p-kind">rl environment &middot; reinforcement learning</p>
+        <p class="p-what">a 48-unit network trained on it scored 0.781 on 100 new games, against 0.696 for random play and 0.659 for doing nothing</p>
+        <figure class="p-media"><img src="assets/clustergym-curve.svg" alt="Learning curve: three training runs rise from about 0.70 to about 0.78 over 200 updates" loading="lazy" style="display:block;width:100%;height:auto;border-radius:4px"><figcaption>three training runs, 51,200 games each. dashed line: doing nothing.</figcaption></figure>
+        <p class="r">a simulator of eight gpu machines with hidden faults, noisy readings and 40 calls per game, in plain python at 15 ms a game. the trained network kept five sixths of its gain with the machine readings hidden, so it mostly learned to restart the data loader. gpt-6 luna, playing from the written rules alone, scored 0.802 at high reasoning effort and 0.737 at low on the same 30 games.</p>
+        <p class="links"><a href="blog/clustergym.html">read report</a><a href="https://github.com/YashDThapliyal/ClusterGym">code</a></p>
+      </div>
+    </details>
     <details class="proj" id="gradient-doomscent">
       <summary><span class="p-why">nobody tells it what a monster is or where to aim. given only the pixels on screen and a score for kills and deaths, what does an ai teach itself about fighting in doom?</span><span class="p-name">gradient doomscent</span></summary>
       <div class="p-body">

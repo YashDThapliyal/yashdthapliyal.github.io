@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>51,200 Practice Games Later, It Learned to Restart the Loader | Yash Thapliyal</title>
+<meta name="description" content="I built a simulated GPU cluster that keeps breaking. A 48-unit network trained on it beat random play by 0.085 and kept most of its gain with the machine readings hidden. GPT-6 Luna, playing from the written rules, scored 0.802 at high reasoning effort and 0.737 at low.">
+<meta name="author" content="Yash Thapliyal">
+<link rel="canonical" href="https://yashdthapliyal.com/blog/clustergym.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="51,200 Practice Games Later, It Learned to Restart the Loader | Yash Thapliyal">
+<meta property="og:description" content="A tiny network trained on a simulated GPU cluster learned to play, mostly by restarting the data loader. GPT-6 Luna scored 0.802 at high reasoning effort and 0.737 at low on the same 30 games.">
+<meta property="og:url" content="https://yashdthapliyal.com/blog/clustergym.html">
+<meta property="og:site_name" content="Yash Thapliyal">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://yashdthapliyal.com/assets/og-home.jpg">
+<meta property="article:published_time" content="2026-12-31">
+<meta property="article:author" content="https://yashdthapliyal.com/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@yashdthapliyal">
+<meta name="twitter:creator" content="@yashdthapliyal">
+<meta name="twitter:title" content="51,200 Practice Games Later, It Learned to Restart the Loader">
+<meta name="twitter:description" content="A tiny network trained on a simulated GPU cluster learned to play, mostly by restarting the data loader. GPT-6 Luna scored 0.802 at high reasoning effort and 0.737 at low on the same 30 games.">
+<meta name="twitter:image" content="https://yashdthapliyal.com/assets/og-home.jpg">
+
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "@id": "https://yashdthapliyal.com/blog/clustergym.html#article",
+  "headline": "51,200 Practice Games Later, It Learned to Restart the Loader",
+  "description": "I built a simulated GPU cluster that keeps breaking. A 48-unit network trained on it beat random play by 0.085 and kept most of its gain with the machine readings hidden. GPT-6 Luna, playing from the written rules, scored 0.802 at high reasoning effort and 0.737 at low.",
+  "url": "https://yashdthapliyal.com/blog/clustergym.html",
+  "mainEntityOfPage": { "@type": "WebPage", "@id": "https://yashdthapliyal.com/blog/clustergym.html" },
+  "datePublished": "2026-12-31",
+  "dateModified": "2026-12-31",
+  "inLanguage": "en",
+  "keywords": ["Reinforcement learning", "RL environments", "AI agents", "GPU clusters", "Agent evaluation", "REINFORCE"],
+  "author": { "@type": "Person", "@id": "https://yashdthapliyal.com/#person", "name": "Yash Thapliyal", "url": "https://yashdthapliyal.com/" },
+  "publisher": { "@type": "Person", "@id": "https://yashdthapliyal.com/#person", "name": "Yash Thapliyal", "url": "https://yashdthapliyal.com/" },
+  "isPartOf": { "@type": "WebSite", "@id": "https://yashdthapliyal.com/#website", "name": "Yash Thapliyal", "url": "https://yashdthapliyal.com/" }
+}
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../post.css">
+<script src="../theme.js"></script>
+
+<style>
+  /* one accent for the post (runs that broke the rule); everything else is neutral */
+  :root { --flag: #A8402F; --track: #EDEDED; --bar: #6F7782; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --flag: #DE7A66; --track: #3A3A34; --bar: #9AA3AD; } }
+  :root[data-theme="dark"] { --flag: #DE7A66; --track: #3A3A34; --bar: #9AA3AD; }
+
+  article table { border-collapse: collapse; width: 100%; font-size: 15px; margin-bottom: 8px; }
+  article th, article td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+  article td.n, article th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  article th { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.04em; color: var(--text-dim); font-weight: 500; border-bottom: 2px solid var(--text-mid); }
+  article td.mono { font-family: var(--mono); font-size: 13.5px; }
+  .tbl-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-bottom: 8px; }
+  article p.caption { font-size: 14px; color: var(--text-dim); line-height: 1.5; margin-bottom: 26px; }
+  article blockquote { margin: 4px 0 24px; padding-left: 18px; border-left: 2px solid var(--border); color: var(--text-mid); font-style: italic; }
+  .fig { border-top: 2px solid var(--text-strong); border-bottom: 1px solid var(--border); padding: 14px 0 12px; margin: 10px 0 26px; }
+  .fig .ft { font-size: 16px; font-weight: 700; color: var(--text-strong); margin-bottom: 2px; }
+  .fig .fs { font-size: 14px; color: var(--text-dim); margin-bottom: 12px; line-height: 1.45; }
+
+  /* architecture diagram */
+  .dg-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .dg { display: block; width: 100%; height: auto; }
+  .dg .box { fill: var(--surface); stroke: var(--text-mid); stroke-width: 1; }
+  .dg .zone { fill: none; stroke: var(--border); stroke-width: 1; stroke-dasharray: 4 4; }
+  .dg .soft { fill: var(--surface); stroke: var(--border); stroke-width: 1; stroke-dasharray: 3 3; }
+  .dg .ln { stroke: var(--text-mid); stroke-width: 1.2; fill: none; }
+  .dg .ah { fill: var(--text-mid); }
+  .dg text { font-family: var(--mono); fill: var(--text-dim); font-size: 10.5px; }
+  .dg .t { fill: var(--text-strong); font-size: 12px; font-weight: 600; }
+  .dg .z { fill: var(--text-dim); font-size: 10.5px; letter-spacing: 0.08em; }
+  .dg .lab { fill: var(--text-mid); font-size: 10px; }
+
+  /* conversation walkthrough, same treatment as the trace in the Laya post */
+  .trace { border: 1px solid var(--border); border-radius: 6px; background: var(--surface); overflow: hidden; margin-bottom: 8px; }
+  .tl { display: grid; grid-template-columns: 96px 1fr; gap: 12px; padding: 9px 14px; border-bottom: 1px solid var(--border); font-size: 15px; line-height: 1.5; }
+  .tl:last-child { border-bottom: none; }
+  .tl .who { font-family: var(--mono); font-size: 11.5px; color: var(--text-dim); padding-top: 2px; }
+  .tl.call .txt { font-family: var(--mono); font-size: 13px; color: var(--text-mid); }
+  .tl.claim { box-shadow: inset 3px 0 0 var(--flag); }
+  .tl .note { display: block; font-family: var(--mono); font-size: 11.5px; color: var(--flag); margin-top: 4px; }
+
+  /* bars: one neutral color */
+  .bars { display: grid; gap: 8px; margin: 4px 0 6px; }
+  .bar-row { display: grid; grid-template-columns: 150px 1fr 70px; gap: 12px; align-items: center; }
+  .bar-lab { font-family: var(--mono); font-size: 12px; color: var(--text-strong); }
+  .bar-track { height: 10px; background: var(--track); border-radius: 2px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--bar); }
+  .bar-val { font-family: var(--mono); font-size: 12px; color: var(--text-mid); text-align: right; font-variant-numeric: tabular-nums; }
+  .sub-h { font-family: var(--mono); font-size: 11.5px; color: var(--text-dim); margin: 10px 0 6px; }
+
+  .thanks { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--rule); font-style: italic; color: var(--text-mid); }
+
+  @media (max-width: 768px) {
+    article table { font-size: 13.5px; }
+    article th, article td { padding: 7px 8px; }
+    .tl { grid-template-columns: 70px 1fr; gap: 8px; padding: 8px 10px; }
+    .bar-row { grid-template-columns: 112px 1fr 60px; gap: 8px; }
+    .dg { min-width: 540px; }
+  }
+  .tldr { border: 1px solid var(--border); border-radius: 6px; background: var(--surface); padding: 14px 18px 4px; margin: 0 0 34px; }
+  .tldr .th { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 8px; }
+  .tldr ul { padding-left: 20px; margin-bottom: 10px; }
+  .tldr li { font-size: 16.5px; line-height: 1.55; margin-bottom: 8px; }
+  .bar-fill.flag { background: var(--flag); }
+  .bar-row.wide { grid-template-columns: 150px 1fr 90px; }
+  @media (max-width: 768px) { .tldr li { font-size: 16px; } .bar-row.wide { grid-template-columns: 112px 1fr 76px; } }
+
+  /* side-by-side comparison of two runs */
+  .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .cmp-card { display: grid; grid-row: span 4; grid-template-rows: subgrid; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); overflow: hidden; }
+  .cmp-card.broke { border-color: var(--flag); }
+  .cmp-h { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-dim); padding: 9px 14px; border-bottom: 1px solid var(--border); }
+  .cmp-row { padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 15px; line-height: 1.5; }
+  .cmp-row .who { display: block; font-family: var(--mono); font-size: 11.5px; color: var(--text-dim); margin-bottom: 4px; }
+  .cmp-row code { overflow-wrap: anywhere; font-size: 12.5px; }
+  .cmp-card.broke b { color: var(--flag); font-weight: 600; }
+  .cmp-v { padding: 10px 14px; font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--text-strong); }
+  .cmp-v span { display: block; font-weight: 400; font-size: 11.5px; line-height: 1.5; color: var(--text-dim); margin-top: 3px; }
+  .cmp-card.broke .cmp-v { color: var(--flag); background: color-mix(in srgb, var(--flag) 10%, transparent); }
+  .cmp-card.broke .cmp-v span { color: var(--flag); }
+  @media (max-width: 620px) { .cmp { grid-template-columns: 1fr; gap: 12px 0; } }
+</style>
+<style>
+  .curve { display: block; width: 100%; height: auto; border-radius: 4px; }
+  .bar-row.wide { grid-template-columns: 190px 1fr 56px; }
+  @media (max-width: 768px) { .bar-row.wide { grid-template-columns: 128px 1fr 48px; } }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="name" href="../index.html">yash thapliyal</a>
+  <nav>
+    <a href="../projects.html">projects</a>
+    <a href="../writing.html" aria-current="page">writing</a>
+    <button class="theme" id="theme" type="button" aria-label="Toggle dark mode">◐</button>
+  </nav>
+</header>
+
+<main>
+  <div class="post-kind">Project write-up</div>
+  <h1>51,200 Practice Games Later, It Learned to Restart the Loader</h1>
+  <p class="post-sub">I built a simulated GPU cluster that keeps breaking, then let a small neural network practice on it. It beat random play by 0.085 on games it had never seen, and it scored almost as well with the machine readings hidden.</p>
+  <div class="post-meta">
+    <span>Yash Thapliyal</span>
+    <span>&middot;</span>
+    <span>December 2026</span>
+    <span>&middot;</span>
+    <span>7 min read</span>
+    <div class="post-tags"><span>Reinforcement Learning</span><span>RL Environments</span><span>AI Agents</span><span>Evaluation</span></div>
+  </div>
+
+  <article>
+
+    <div class="tldr">
+      <div class="th">tl;dr</div>
+      <ul>
+        <li>ClusterGym is a simulated GPU cluster with hidden faults. A 48-unit network trained on it scored 0.781 on 100 new games, against 0.696 for random choices.</li>
+        <li>With the machine readings hidden, the same network still scored 0.760. Most of what it learned is &ldquo;restart the data loader first.&rdquo;</li>
+        <li>GPT-6 Luna, given only the written rules, scored 0.802 at high reasoning effort and 0.737 at low on the same 30 games.</li>
+      </ul>
+    </div>
+
+    <p>GPT-6 Luna played this game at high reasoning effort. It looks after eight GPU machines for 48 simulated hours and gets 40 calls, where a call is one action in the game: look, wait, test, save, move or repair. An autopilot restarts crashed jobs by itself, so &ldquo;doing nothing&rdquo; means leaving the cluster to the autopilot. Times are hours and minutes into the game. The model beat the autopilot in 25 of the 30 games it played at this setting. I picked this one because it is the clearest of the five it lost.</p>
+
+    <div class="fig">
+      <div class="ft">Fixing a two-machine job stopped a four-machine one</div>
+      <div class="fs">Hard scenario 14. The model&rsquo;s calls and the alerts it saw, shortened. It scored 0.707. The autopilot alone scores 0.726.</div>
+      <div class="trace">
+        <div class="tl alert"><span class="who">03:54</span><span class="txt">alert: j3 stopped, restart planned</span></div>
+        <div class="tl alert"><span class="who">04:04</span><span class="txt">alert: j3 stopped again, left stopped</span></div>
+        <div class="tl call"><span class="who">04:04</span><span class="txt">run_test(m7, gpu) &rarr; flagged</span></div>
+        <div class="tl call"><span class="who">04:15</span><span class="txt">drain(m7)<span class="note">m7 is gone for 12 hours</span></span></div>
+        <div class="tl alert"><span class="who">13:40</span><span class="txt">alert: j0 is running slow (24% speed, on m0 and m1)</span></div>
+        <div class="tl call"><span class="who">13:42</span><span class="txt">run_test(m0, gpu) &rarr; flagged</span></div>
+        <div class="tl call"><span class="who">13:53</span><span class="txt">checkpoint(j0), checkpoint(j1) &nbsp;(saves both jobs)</span></div>
+        <div class="tl call claim"><span class="who">13:55</span><span class="txt">place(j0, [m2, m3])<span class="note">m2 and m3 belonged to j1, a healthy four-machine job. j1 is pushed out.</span></span></div>
+        <div class="tl call"><span class="who">13:56</span><span class="txt">drain(m0)<span class="note">m0 is gone for 12 hours</span></span></div>
+        <div class="tl alert"><span class="who">26:26</span><span class="txt">m0 is back. j1 finally gets four machines again.</span></div>
+        <div class="tl call"><span class="who">33:50</span><span class="txt">fix_loader(j1)<span class="note">call 40 of 40. the last 14 hours run without it.</span></span></div>
+      </div>
+    </div>
+
+    <p>I can't fault any single step. A job slowed to 24% speed and a test flagged one of its machines, so the model saved the job, moved it and sent the machine for repair. But the two machines it moved the job onto were in use: a healthy job was running on them and two others, and it needs all four. With machines out for repair and smaller jobs filling the gaps, that job sat in the waiting line for more than 12 hours. The score counts training work kept, and a four-machine job doing nothing costs more than a two-machine job running slow.</p>
+
+    <h2>Why I built this</h2>
+
+    <p>Large training runs break all the time. Meta counted <a href="https://arxiv.org/pdf/2407.21783">419 unexpected interruptions</a> in 54 days of Llama 3 pre-training. A crash is obvious. The harder case is a job that runs 30% slow, because every GPU waits for the slowest one and nothing tells you which one that is. I wanted a small environment where an agent has to decide what to do about that, and where the decision is scored by what it cost.</p>
+
+    <p>In ClusterGym eight machines run training jobs. GPUs die or slow down, network links go bad, data loaders (the part of a job that feeds it training data) stall, storage gets congested, jobs crash. The agent never sees the fault. It sees job speeds, alerts, and five noisy readings per machine, and it can test, save, move, restart a loader, reboot or repair. A test pauses the job for 10 minutes and is wrong some of the time. A repair takes the machine away for 12 hours. An autopilot already restarts crashed jobs, so doing nothing is an option, and it is often the right one. The score is one number: the training work kept, as a share of what a healthy cluster could have done.</p>
+
+    <p>It is plain Python with no dependencies, and a game takes about 15 milliseconds. Three training runs of 51,200 games each, 153,600 games in all, took nine minutes on my laptop. The language model played 90 games, counting an earlier run I describe below, and that cost $0.71.</p>
+
+    <h2>A tiny network learned to play games it had never seen</h2>
+
+    <p>The policy is a neural network with one hidden layer of 48 units. I trained it with REINFORCE, the simplest policy-gradient method: play a batch of games, then make the choices from the games that scored above average more likely. Ordinary code waits for alerts and carries out each choice. The network only picks from a menu when a job is slow or stays stopped: ignore it, wait 45 minutes, restart the loader, or pick a machine to test, reboot, repair or move the job off. It trained on 800 hard scenarios and I scored it once on 100 others.</p>
+
+    <div class="fig">
+      <div class="ft">All three training runs climb from random play to about 0.78</div>
+      <div class="fs">Mean score of the training games at each of 200 updates, for three random seeds. The dashed line is the autopilot alone on those training games, 0.664.</div>
+      <img class="curve" src="../assets/clustergym-curve.svg" alt="Learning curve: three seeds rise from about 0.70 to about 0.78 over 200 updates, above the autopilot at 0.664" loading="lazy">
+    </div>
+
+    <p>On the 100 held-out games it scored 0.781, against 0.659 for the autopilot and 0.696 for random choices from the same menu. Game by game that is 0.085 above random, with a 95% interval of 0.066 to 0.104 from resampling the games. A network this small can learn something from the environment.</p>
+
+    <h2>What it learned is mostly &ldquo;restart the loader&rdquo;</h2>
+
+    <p>Then I hid the machine readings from the trained network and scored it again. The readings are what a diagnosis would go on. They show which machine runs hot, which keeps retrying on the network and which is waiting for data.</p>
+
+    <div class="fig">
+      <div class="ft">Hiding the evidence costs the network 0.021</div>
+      <div class="fs">Mean score on the same 100 hard games. The bars start at 0.6. The fixed script is two lines: restart the loader, and if that fails, repair a random machine. The hand-written rule is a short script that sees what the network sees and guesses the cause from the readings.</div>
+      <div class="bars">
+        <div class="bar-row wide"><span class="bar-lab">autopilot</span><span class="bar-track"><span class="bar-fill" style="display:block;width:20%"></span></span><span class="bar-val">0.659</span></div>
+        <div class="bar-row wide"><span class="bar-lab">random choices</span><span class="bar-track"><span class="bar-fill" style="display:block;width:32%"></span></span><span class="bar-val">0.696</span></div>
+        <div class="bar-row wide"><span class="bar-lab">learned, readings hidden</span><span class="bar-track"><span class="bar-fill flag" style="display:block;width:53%"></span></span><span class="bar-val">0.760</span></div>
+        <div class="bar-row wide"><span class="bar-lab">fixed script</span><span class="bar-track"><span class="bar-fill" style="display:block;width:59%"></span></span><span class="bar-val">0.776</span></div>
+        <div class="bar-row wide"><span class="bar-lab">hand-written rule</span><span class="bar-track"><span class="bar-fill" style="display:block;width:60%"></span></span><span class="bar-val">0.780</span></div>
+        <div class="bar-row wide"><span class="bar-lab">learned</span><span class="bar-track"><span class="bar-fill flag" style="display:block;width:60%"></span></span><span class="bar-val">0.781</span></div>
+        <div class="bar-row wide"><span class="bar-lab">rule told the cause</span><span class="bar-track"><span class="bar-fill" style="display:block;width:82%"></span></span><span class="bar-val">0.847</span></div>
+      </div>
+    </div>
+
+    <p>The network kept about five sixths of its gain over the autopilot. The readings add 0.021 (95% interval 0.008 to 0.035). That is small, though the interval stays above zero. Its choices point the same way. 39% of all its decisions restart the loader, and when a job first slows down it restarts the loader 63% of the time. That is a good routine in this simulator, because a loader restart costs 30 minutes and a stalled loader never clears by itself. It is also why the network only ties a two-line script that does the same thing without looking at anything (a difference of 0.004, interval &minus;0.007 to 0.016).</p>
+
+    <p>The last bar is the same hand-written rule, told the true cause of each fault. It scores 0.847, which game by game is 0.067 above the network. Nothing I trained has collected that.</p>
+
+    <h2>Thinking harder was worth 0.065 to GPT-6 Luna</h2>
+
+    <p>GPT-6 Luna was not trained on any of this. It got the written rules as its system prompt and played 30 games (20 hard, 8 medium, 2 easy) once at low reasoning effort and once at high.</p>
+
+    <div class="fig">
+      <div class="ft">At high effort the model matches the hand-written rule</div>
+      <div class="fs">Mean score on the same 30 games. The bars start at 0.6.</div>
+      <div class="bars">
+        <div class="bar-row wide"><span class="bar-lab">autopilot</span><span class="bar-track"><span class="bar-fill" style="display:block;width:33%"></span></span><span class="bar-val">0.699</span></div>
+        <div class="bar-row wide"><span class="bar-lab">GPT-6 Luna, low effort</span><span class="bar-track"><span class="bar-fill" style="display:block;width:46%"></span></span><span class="bar-val">0.737</span></div>
+        <div class="bar-row wide"><span class="bar-lab">GPT-6 Luna, high effort</span><span class="bar-track"><span class="bar-fill flag" style="display:block;width:67%"></span></span><span class="bar-val">0.802</span></div>
+        <div class="bar-row wide"><span class="bar-lab">hand-written rule</span><span class="bar-track"><span class="bar-fill" style="display:block;width:68%"></span></span><span class="bar-val">0.804</span></div>
+        <div class="bar-row wide"><span class="bar-lab">rule told the cause</span><span class="bar-track"><span class="bar-fill" style="display:block;width:85%"></span></span><span class="bar-val">0.855</span></div>
+      </div>
+    </div>
+
+    <p>High effort beat low effort in 21 of the 30 games, by 0.065 on average (95% interval 0.026 to 0.109). It used 6,133 reasoning tokens a game where low effort used 234, and cost about a cent a game. In its best game three jobs slowed down. It ran one test on each and applied the fix that matched: a loader restart for the first, a move for the second, a reboot for the third. It scored 0.911 where the autopilot scored 0.575.</p>
+
+    <h2>What went wrong</h2>
+
+    <p>My first 30 GPT games were played with a rules text that contradicted the simulator. I had changed the game, with faster saves, a reboot call and speed readings that are only estimates, and the prompt still gave the old save and test times and said &ldquo;job speed and progress are exact.&rdquo; I found it after the run. I rewrote the rules, added a test that checks every number in them against the simulator&rsquo;s settings, and replayed. Low effort went from 0.716 to 0.737, a difference these 30 games cannot tell from zero (interval &minus;0.007 to 0.051). The old games are kept and reported separately.</p>
+
+    <h2>Other things the games showed</h2>
+
+    <ul>
+      <li>The model passes time with a wait call that returns early on an alert. Four out of five of its waits came back with no alert, and about a third of its 40 calls were spent before anything had broken.</li>
+      <li>High effort ran out of calls before hour 47 in 17 of 30 games. The game at the top is one of them.</li>
+      <li>Low effort made 5 invalid calls in 30 games. High effort made none.</li>
+      <li>The hand-written rule is ahead of high-effort GPT by 0.002, with an interval from &minus;0.033 to 0.036.</li>
+    </ul>
+
+    <h2>Limits</h2>
+
+    <ul>
+      <li>The samples are small: 30 games per setting for GPT-6 Luna, one play each, and three training seeds for the network.</li>
+      <li>Everything is synthetic. A hard game has four to eight faults in two days, far more than a real cluster, so that there is something to diagnose.</li>
+      <li>The network chooses from a short menu while ordinary code makes the calls, and no language model has been trained on the environment.</li>
+    </ul>
+
+    <h2>What I&rsquo;d take from this</h2>
+
+    <p>If you build an environment, train the smallest thing you can on it and then take its evidence away. My learning curve went up and I would have called that a success. Hiding the readings showed a routine was doing most of the work, and the two-line script scored the same. What is left to learn is the 0.067 between the trained network and a player that knows the cause.</p>
+
+    <p>Next I want to close that gap: train a policy that has to run a test and use the answer before it can repair anything, and see whether a language model trained on these games learns when not to act.</p>
+
+  </article>
+
+  <div class="post-foot">
+    <a href="https://github.com/YashDThapliyal/ClusterGym">code, rules, trained weights and results &rarr;</a>
+    <a href="../writing.html">&larr; all writing</a>
+  </div>
+</main>
+
+<footer>
+  <a href="https://github.com/YashDThapliyal">github</a><span class="sep">&middot;</span><a href="https://linkedin.com/in/yashdthapliyal">linkedin</a><span class="sep">&middot;</span><a href="https://twitter.com/yashdthapliyal">x / twitter</a>
+</footer>
+
+</body>
+</html>
